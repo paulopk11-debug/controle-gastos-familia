@@ -15,7 +15,7 @@
     --radius:16px;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0}
+  html,body{margin:0;padding:0;overflow-x:clip}
   body{
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
     background:var(--bg); color:var(--ink); font-size:16px; line-height:1.4;
@@ -27,19 +27,19 @@
   /* ---------- Login / recuperação de senha ---------- */
   #login-screen,#recovery-screen{
     min-height:100dvh; display:flex; align-items:center; justify-content:center;
-    padding:20px; background:linear-gradient(160deg,#14532d,#166534 55%,#15803d);
+    padding:16px; background:linear-gradient(160deg,#14532d,#166534 55%,#15803d);
   }
   .login-card{
-    background:var(--card); border-radius:20px; padding:28px 22px; width:100%;
+    background:var(--card); border-radius:20px; padding:26px 20px; width:100%; min-width:0;
     max-width:400px; box-shadow:0 18px 40px rgba(0,0,0,.25);
   }
   .login-card .logo{font-size:44px; text-align:center}
-  .login-card h1{font-size:22px; text-align:center; margin:6px 0 2px}
+  .login-card h1{font-size:clamp(20px,6vw,22px); text-align:center; margin:6px 0 2px; overflow-wrap:break-word}
   .login-card p.sub{text-align:center; color:var(--muted); margin:0 0 20px; font-size:14px}
   .field{margin-bottom:14px}
   .field label{display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:5px}
   .field input,.field select,.field textarea{
-    width:100%; padding:13px 14px; border:1.5px solid var(--line); border-radius:12px;
+    width:100%; min-width:0; padding:13px 14px; border:1.5px solid var(--line); border-radius:12px;
     background:#fff; color:var(--ink); font-size:16px;
   }
   .field input:focus,.field select:focus,.field textarea:focus{
@@ -71,35 +71,46 @@
     padding:14px 16px 12px; position:sticky; top:0; z-index:20;
     box-shadow:0 2px 10px rgba(0,0,0,.15);
   }
-  .top-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
-  .top-row h1{font-size:18px; margin:0; flex:1; overflow-wrap:anywhere}
-  .user-email{font-size:12px; opacity:.85; overflow-wrap:anywhere}
+  .top-title h1{
+    font-size:clamp(18px,5.4vw,21px); margin:0; line-height:1.25;
+    overflow-wrap:break-word; word-break:normal; hyphens:none;
+  }
+  .user-email{
+    font-size:12.5px; opacity:.85; margin-top:2px;
+    overflow-wrap:break-word; word-break:normal;
+  }
+  .top-actions{display:flex; gap:8px; margin-top:12px}
   .btn-ghost{
     background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.4);
-    border-radius:10px; padding:8px 12px; font-size:14px; font-weight:600; flex:none;
+    border-radius:10px; padding:10px 2px; font-size:clamp(12.5px,3.8vw,13.5px); font-weight:600;
+    flex:1 1 0; min-width:0; min-height:44px; white-space:nowrap;
   }
-  .month-nav{display:flex; align-items:center; gap:8px; margin-top:12px}
+  .month-nav{display:flex; align-items:center; gap:6px; margin-top:10px}
   .month-nav button{
     background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.4);
-    border-radius:10px; min-width:44px; height:44px; font-size:20px; font-weight:700;
+    border-radius:10px; min-width:40px; height:44px; font-size:20px; font-weight:700; flex:none;
   }
-  .month-nav .month-name{flex:1; text-align:center; font-size:18px; font-weight:700; text-transform:capitalize}
-  .month-nav .btn-today{font-size:14px; padding:0 14px}
+  .month-nav .month-name{
+    flex:1; min-width:0; text-align:center; font-size:clamp(15.5px,4.8vw,18px);
+    font-weight:700; text-transform:capitalize; line-height:1.2;
+    overflow-wrap:break-word; word-break:normal;
+  }
+  .month-nav .btn-today{font-size:13.5px; padding:0 10px; min-width:0}
 
   main{max-width:720px; margin:0 auto; padding:14px 12px 110px}
   .notice{
     background:var(--amber-soft); color:#92400e; border:1px solid #fcd34d;
     border-radius:12px; padding:10px 12px; font-size:13.5px; margin-bottom:12px;
   }
-  .summary{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px}
+  .summary{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-bottom:12px}
   .card{
-    background:var(--card); border-radius:var(--radius); padding:14px;
+    background:var(--card); border-radius:var(--radius); padding:13px 12px;
     box-shadow:0 1px 4px rgba(0,0,0,.06); min-width:0;
   }
   .card.balance{grid-column:1 / -1; background:linear-gradient(135deg,#14532d,#15803d); color:#fff}
-  .card .label{font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; opacity:.85}
-  .card .value{font-size:clamp(19px,5.6vw,26px); font-weight:800; overflow-wrap:anywhere; font-variant-numeric:tabular-nums}
-  .card.balance .value{font-size:clamp(26px,8vw,36px)}
+  .card .label{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; opacity:.85; overflow-wrap:break-word}
+  .card .value{font-size:clamp(17px,5.2vw,26px); font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .card.balance .value{font-size:clamp(25px,7.6vw,36px)}
   .value.income{color:var(--green)} .value.expense{color:var(--red)}
   .value.pending-out{color:var(--amber)} .value.pending-in{color:var(--blue)}
 
@@ -110,45 +121,46 @@
   }
   .chip{
     border:1.5px solid var(--line); background:#fff; border-radius:999px;
-    padding:10px 16px; font-weight:600; font-size:14px;
+    padding:10px 14px; font-weight:600; font-size:14px; min-height:44px; white-space:nowrap;
   }
   .chip.active{background:var(--green); border-color:var(--green); color:#fff}
 
   .day-head{
     font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase;
-    letter-spacing:.04em; margin:18px 4px 8px; display:flex; justify-content:space-between; gap:8px;
+    letter-spacing:.04em; margin:18px 4px 8px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;
   }
-  .day-head .day-total{font-variant-numeric:tabular-nums; text-transform:none; letter-spacing:0}
+  .day-head .day-total{font-variant-numeric:tabular-nums; text-transform:none; letter-spacing:0; white-space:nowrap}
   .item{
     background:var(--card); border-radius:var(--radius); padding:14px; margin-bottom:10px;
     box-shadow:0 1px 4px rgba(0,0,0,.06);
   }
   .item-main{display:flex; gap:12px; align-items:flex-start}
   .item-info{flex:1; min-width:0}
-  .item-desc{font-weight:700; font-size:16.5px; overflow-wrap:anywhere}
-  .item-cat{font-size:13px; color:var(--muted); overflow-wrap:anywhere}
+  .item-desc{font-weight:700; font-size:16.5px; overflow-wrap:break-word; word-break:normal; hyphens:none}
+  .item-cat{font-size:13px; color:var(--muted); overflow-wrap:break-word; word-break:normal}
   .item-amount{
-    font-weight:800; font-size:17px; text-align:right; flex:none; max-width:46%;
-    overflow-wrap:anywhere; font-variant-numeric:tabular-nums;
+    font-weight:800; font-size:clamp(15.5px,4.6vw,17px); text-align:right; flex:none;
+    white-space:nowrap; font-variant-numeric:tabular-nums;
   }
   .item-amount.expense{color:var(--red)} .item-amount.income{color:var(--green)}
   .badges{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
   .badge{
     font-size:12px; font-weight:700; border-radius:999px; padding:3px 10px;
-    display:inline-flex; align-items:center; gap:4px;
+    display:inline-flex; align-items:center; gap:4px; white-space:nowrap;
   }
   .badge.fixed{background:#ede9fe; color:#6d28d9}
   .badge.installment{background:#fce7f3; color:#be185d}
   .badge.paid{background:var(--green-soft); color:var(--green-dark)}
   .badge.pending{background:var(--amber-soft); color:var(--amber)}
   .badge.partial{background:var(--blue-soft); color:var(--blue)}
-  .item-remaining{font-size:13.5px; margin-top:6px; color:var(--muted)}
+  .item-remaining{font-size:13.5px; margin-top:6px; color:var(--muted); overflow-wrap:break-word}
   .item-remaining b{color:var(--ink)}
-  .item-note{font-size:13px; color:var(--muted); margin-top:4px; overflow-wrap:anywhere}
-  .item-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+  .item-note{font-size:13px; color:var(--muted); margin-top:4px; overflow-wrap:break-word; word-break:normal}
+  .item-actions{display:grid; grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); gap:8px; margin-top:12px}
   .item-actions button{
     border:1.5px solid var(--line); background:#fff; border-radius:10px;
-    padding:10px 14px; font-size:14px; font-weight:700; min-height:44px;
+    padding:10px 8px; font-size:13.5px; font-weight:700; min-height:46px; min-width:0;
+    overflow-wrap:break-word; word-break:normal; hyphens:none;
   }
   .item-actions .act-pay{background:var(--green); border-color:var(--green); color:#fff}
   .item-actions .act-partial{border-color:var(--blue); color:var(--blue)}
@@ -166,8 +178,8 @@
     display:flex; gap:8px; justify-content:center;
   }
   .bottom-bar button{
-    flex:1; max-width:220px; padding:15px 6px; border:none; border-radius:14px;
-    font-size:15.5px; font-weight:800; color:#fff; min-height:54px;
+    flex:1 1 0; min-width:0; max-width:220px; padding:15px 4px; border:none; border-radius:14px; white-space:nowrap;
+    font-size:clamp(14.5px,4.4vw,15.5px); font-weight:800; color:#fff; min-height:54px;
   }
   .bottom-bar .add-expense{background:var(--red)}
   .bottom-bar .add-income{background:var(--green)}
@@ -181,18 +193,18 @@
   @media (min-width:640px){ .modal-backdrop{align-items:center; padding:20px} }
   .modal{
     background:#fff; width:100%; max-width:560px; max-height:92dvh; overflow-y:auto;
-    border-radius:20px 20px 0 0; padding:20px 18px calc(18px + env(safe-area-inset-bottom));
+    border-radius:20px 20px 0 0; padding:20px 16px calc(18px + env(safe-area-inset-bottom)); min-width:0;
   }
   @media (min-width:640px){ .modal{border-radius:20px} }
-  .modal h2{margin:0 0 4px; font-size:20px}
-  .modal .modal-sub{color:var(--muted); font-size:14px; margin:0 0 16px}
-  .row2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .modal h2{margin:0 0 4px; font-size:20px; overflow-wrap:break-word; word-break:normal}
+  .modal .modal-sub{color:var(--muted); font-size:14px; margin:0 0 16px; overflow-wrap:break-word}
+  .row2{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px}
   @media (max-width:420px){ .row2{grid-template-columns:1fr} }
   .amount-input{font-size:24px !important; font-weight:800; text-align:center; padding:16px !important}
   .seg{display:flex; gap:8px; margin-bottom:14px}
   .seg button{
-    flex:1; padding:12px 6px; border:1.5px solid var(--line); background:#fff;
-    border-radius:12px; font-weight:700; font-size:14.5px; min-height:48px;
+    flex:1 1 0; min-width:0; padding:12px 4px; border:1.5px solid var(--line); background:#fff;
+    border-radius:12px; font-weight:700; font-size:clamp(13.5px,4vw,14.5px); min-height:48px; white-space:nowrap;
   }
   .seg button.active-paid{background:var(--green-soft); border-color:var(--green); color:var(--green-dark)}
   .seg button.active-pending{background:var(--amber-soft); border-color:var(--amber); color:var(--amber)}
@@ -200,7 +212,7 @@
   .seg button.active-kind{background:#ede9fe; border-color:#6d28d9; color:#6d28d9}
   .hint{font-size:13px; color:var(--muted); margin-top:-6px; margin-bottom:14px}
   .modal-actions{display:flex; gap:10px; margin-top:18px}
-  .modal-actions button{flex:1; padding:15px; border-radius:12px; font-size:16px; font-weight:800; min-height:54px}
+  .modal-actions button{flex:1 1 0; min-width:0; padding:15px 8px; border-radius:12px; font-size:16px; font-weight:800; min-height:54px; overflow-wrap:break-word; word-break:normal}
   .btn-cancel{background:#fff; border:1.5px solid var(--line); color:var(--ink)}
   .btn-save{background:var(--green); border:none; color:#fff}
   .btn-save:disabled{opacity:.6}
@@ -213,7 +225,7 @@
     position:fixed; left:50%; transform:translateX(-50%); bottom:96px; z-index:60;
     background:#111827; color:#fff; border-radius:12px; padding:12px 18px;
     font-size:15px; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,.3);
-    max-width:calc(100vw - 32px); text-align:center;
+    max-width:calc(100vw - 32px); text-align:center; overflow-wrap:break-word;
   }
 </style>
 </head>
@@ -271,11 +283,11 @@
 <!-- ===================== APP ===================== -->
 <div id="app-screen" class="hidden">
   <header class="top">
-    <div class="top-row">
-      <div style="flex:1;min-width:0">
-        <h1>🏠 Controle de Gastos da Família</h1>
-        <div class="user-email" id="user-email"></div>
-      </div>
+    <div class="top-title">
+      <h1>🏠 Controle de Gastos da Família</h1>
+      <div class="user-email" id="user-email"></div>
+    </div>
+    <div class="top-actions">
       <button class="btn-ghost" id="btn-refresh" title="Atualizar">↻ Atualizar</button>
       <button class="btn-ghost" id="btn-change-password">Trocar senha</button>
       <button class="btn-ghost" id="btn-logout">Sair</button>
