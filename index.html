@@ -24,8 +24,8 @@
   input,select,textarea{font:inherit}
   .hidden{display:none !important}
 
-  /* ---------- Login ---------- */
-  #login-screen{
+  /* ---------- Login / recuperação de senha ---------- */
+  #login-screen,#recovery-screen{
     min-height:100dvh; display:flex; align-items:center; justify-content:center;
     padding:20px; background:linear-gradient(160deg,#14532d,#166534 55%,#15803d);
   }
@@ -53,9 +53,17 @@
   .btn-primary:disabled{opacity:.6}
   .login-error{
     background:var(--red-soft); color:var(--red); border-radius:10px;
-    padding:10px 12px; font-size:14px; margin-bottom:14px;
+    padding:10px 12px; font-size:14px; margin-bottom:14px; overflow-wrap:anywhere;
+  }
+  .login-success{
+    background:var(--green-soft); color:var(--green-dark); border-radius:10px;
+    padding:10px 12px; font-size:14px; margin-bottom:14px; overflow-wrap:anywhere;
   }
   .login-note{font-size:13px; color:var(--muted); text-align:center; margin-top:16px}
+  .login-forgot-note{
+    font-size:13px; color:var(--muted); text-align:center; margin:14px 0 0;
+    overflow-wrap:anywhere;
+  }
 
   /* ---------- App ---------- */
   header.top{
@@ -63,7 +71,7 @@
     padding:14px 16px 12px; position:sticky; top:0; z-index:20;
     box-shadow:0 2px 10px rgba(0,0,0,.15);
   }
-  .top-row{display:flex; align-items:center; gap:10px}
+  .top-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
   .top-row h1{font-size:18px; margin:0; flex:1; overflow-wrap:anywhere}
   .user-email{font-size:12px; opacity:.85; overflow-wrap:anywhere}
   .btn-ghost{
@@ -218,10 +226,12 @@
     <h1>Controle de Gastos</h1>
     <p class="sub">da família</p>
     <div class="login-error hidden" id="login-error"></div>
+    <div class="login-success hidden" id="login-success"></div>
     <div class="field">
-      <label for="login-email">E-mail</label>
-      <input id="login-email" type="email" autocomplete="username" required
-             placeholder="seu@email.com">
+      <label for="login-username">Usuário</label>
+      <input id="login-username" type="text" autocomplete="username" required
+             autocapitalize="none" autocorrect="off" spellcheck="false"
+             placeholder="familia">
     </div>
     <div class="field">
       <label for="login-password">Senha</label>
@@ -229,8 +239,32 @@
              placeholder="Sua senha">
     </div>
     <button class="btn-primary" id="login-btn" type="submit">Entrar</button>
-    <p class="login-note">Use o e-mail e a senha da conta da família.<br>
+    <p class="login-forgot-note">Esqueceu a senha? Fale com o Paulo.</p>
+    <p class="login-note">Use o usuário e a senha da conta da família.<br>
     Seus gastos ficam protegidos: só quem tem a senha entra.</p>
+  </form>
+</section>
+
+<!-- ===================== RECUPERAÇÃO DE SENHA ===================== -->
+<section id="recovery-screen" class="hidden">
+  <form class="login-card" id="recovery-form" novalidate>
+    <div class="logo">🔑</div>
+    <h1>Criar nova senha</h1>
+    <p class="sub">para a conta da família</p>
+    <div class="login-error hidden" id="recovery-error"></div>
+    <div class="field">
+      <label for="recovery-password">Nova senha</label>
+      <input id="recovery-password" type="password" autocomplete="new-password"
+             minlength="6" required placeholder="Pelo menos 6 caracteres">
+    </div>
+    <div class="field">
+      <label for="recovery-password-confirm">Confirmar nova senha</label>
+      <input id="recovery-password-confirm" type="password" autocomplete="new-password"
+             minlength="6" required placeholder="Repita a nova senha">
+    </div>
+    <button class="btn-primary" id="recovery-btn" type="submit">Salvar nova senha</button>
+    <p class="login-note">Depois de salvar, guarde a nova senha em lugar seguro<br>
+    e passe só para quem usa o controle da família.</p>
   </form>
 </section>
 
@@ -243,6 +277,7 @@
         <div class="user-email" id="user-email"></div>
       </div>
       <button class="btn-ghost" id="btn-refresh" title="Atualizar">↻ Atualizar</button>
+      <button class="btn-ghost" id="btn-change-password">Trocar senha</button>
       <button class="btn-ghost" id="btn-logout">Sair</button>
     </div>
     <div class="month-nav">
@@ -439,15 +474,20 @@ function authRequest(path, body, useToken){
     });
   });
 }
-function login(email, password){
+function usernameToEmail(username){
+  var value = String(username || "").trim();
+  if(value.indexOf("@") !== -1) return value;
+  return value.toLowerCase().replace(/\s+/g, "") + "@controle-gastos.local";
+}
+function login(username, password){
   return authRequest("/auth/v1/token?grant_type=password",
-    {email: email, password: password}, false)
+    {email: usernameToEmail(username), password: password}, false)
   .then(function(r){
     if(r.status !== 200 || !r.data || !r.data.access_token){
       var msg = (r.data && (r.data.error_description || r.data.msg || r.data.message)) || "";
       if(/unregistered api key|no api key/i.test(msg))
         throw new Error("A chave pública do site está desatualizada. Avise o Paulo para atualizar o site.");
-      if(/invalid/i.test(msg)) throw new Error("E-mail ou senha incorretos. Confira e tente de novo.");
+      if(/invalid/i.test(msg)) throw new Error("Usuário ou senha incorretos. Confira e tente de novo.");
       throw new Error(msg || "Não consegui entrar agora. Tente de novo em instantes.");
     }
     saveSession(r.data);
@@ -473,6 +513,96 @@ function logout(){
   var done = function(){ saveSession(null); showLogin(); };
   if(!state.session){ done(); return; }
   authRequest("/auth/v1/logout", null, true).then(done, done);
+}
+function changePassword(newPassword){
+  return ensureFreshSession().then(function(){
+    return fetch(SUPABASE_URL + "/auth/v1/user", {
+      method: "PUT",
+      headers: {
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": "Bearer " + state.session.access_token,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({password: newPassword})
+    });
+  }).then(function(res){
+    return res.text().then(function(text){
+      var data = null;
+      try{ data = text ? JSON.parse(text) : null; }catch(e){}
+      if(res.status >= 200 && res.status < 300) return data;
+      if(res.status === 401 || res.status === 403)
+        throw new Error("Sua sessão expirou. Saia, entre de novo e tente trocar a senha.");
+      var msg = (data && (data.msg || data.message || data.error_description)) || "";
+      if(/weak|at least|too short|password/i.test(msg))
+        throw new Error("Essa senha não foi aceita. Tente uma senha mais forte, " +
+          "com pelo menos 6 caracteres.");
+      throw new Error("Não consegui trocar a senha agora. " +
+        "Confira a internet e tente de novo.");
+    });
+  }, function(){
+    throw new Error("Não consegui falar com a nuvem agora. " +
+      "Confira a internet e tente de novo.");
+  });
+}
+
+/* ---------------- recuperação de senha ----------------
+   O link de recuperação do Supabase abre esta página com um hash do tipo
+   #access_token=...&refresh_token=...&type=recovery&...
+   Guardamos esses dados só na memória até a nova senha ser salva. */
+var recoveryParams = null;
+function parseRecoveryHash(hash){
+  var raw = String(hash || "").replace(/^#\??/, "");
+  if(!raw) return null;
+  var params;
+  try{ params = new URLSearchParams(raw); }catch(e){ return null; }
+  if(params.get("type") !== "recovery" || !params.get("access_token"))
+    return null;
+  var expiresAt = Number(params.get("expires_at"));
+  var expiresIn = Number(params.get("expires_in"));
+  return {
+    access_token: params.get("access_token"),
+    refresh_token: params.get("refresh_token") || null,
+    expires_at: isFinite(expiresAt) && expiresAt > 0 ? expiresAt : null,
+    expires_in: isFinite(expiresIn) && expiresIn > 0 ? expiresIn : null,
+    token_type: params.get("token_type") || "bearer"
+  };
+}
+function clearUrlHash(){
+  try{
+    history.replaceState(null, "", location.pathname + location.search);
+  }catch(e){ location.hash = ""; }
+}
+function saveNewPassword(newPassword){
+  if(!recoveryParams || !recoveryParams.access_token)
+    return Promise.reject(new Error(
+      "Este link de recuperação não vale mais. Peça um novo link e tente de novo."));
+  return fetch(SUPABASE_URL + "/auth/v1/user", {
+    method: "PUT",
+    headers: {
+      "apikey": SUPABASE_PUBLISHABLE_KEY,
+      "Authorization": "Bearer " + recoveryParams.access_token,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({password: newPassword})
+  }).then(function(res){
+    return res.text().then(function(text){
+      var data = null;
+      try{ data = text ? JSON.parse(text) : null; }catch(e){}
+      if(res.status >= 200 && res.status < 300) return data;
+      if(res.status === 401 || res.status === 403)
+        throw new Error("Este link de recuperação expirou ou já foi usado. " +
+          "Peça um novo link e tente de novo.");
+      var msg = (data && (data.msg || data.message || data.error_description)) || "";
+      if(/weak|at least|too short|password/i.test(msg))
+        throw new Error("Essa senha não foi aceita. Tente uma senha mais forte, " +
+          "com pelo menos 6 caracteres.");
+      throw new Error("Não consegui trocar a senha agora. " +
+        "Confira a internet e tente de novo.");
+    });
+  }, function(){
+    throw new Error("Não consegui falar com a nuvem agora. " +
+      "Confira a internet e tente de novo.");
+  });
 }
 
 /* ---------------- REST (PostgREST) ---------------- */
@@ -822,7 +952,8 @@ function itemHtml(item){
 }
 function render(){
   if(!state.session) return;
-  $("#user-email").textContent = (state.session.user && state.session.user.email) || "";
+  $("#user-email").textContent = ((state.session.user && state.session.user.email) || "")
+    .replace(/@controle-gastos\.local$/, "");
   $("#month-name").textContent = monthLabel(state.month);
   $("#sync-notice").classList.toggle("hidden", state.paymentSync);
 
@@ -896,6 +1027,52 @@ function openModal(html){
   return root.querySelector(".modal");
 }
 function closeModal(){ $("#modal-root").innerHTML = ""; }
+
+function openChangePasswordForm(){
+  var modal = openModal(
+    "<h2>Trocar senha</h2>" +
+    '<p class="modal-sub">A nova senha vale para todo mundo que usa ' +
+      "o usuário da família.</p>" +
+    '<div class="form-error hidden" id="cp-error"></div>' +
+    '<div class="field"><label for="cp-password">Nova senha</label>' +
+      '<input id="cp-password" type="password" autocomplete="new-password" ' +
+        'minlength="6" placeholder="Pelo menos 6 caracteres"></div>' +
+    '<div class="field"><label for="cp-password-confirm">Confirmar nova senha</label>' +
+      '<input id="cp-password-confirm" type="password" autocomplete="new-password" ' +
+        'minlength="6" placeholder="Repita a nova senha"></div>' +
+    '<div class="modal-actions">' +
+      '<button type="button" class="btn-cancel" id="cp-cancel">Cancelar</button>' +
+      '<button type="button" class="btn-save" id="cp-save">Salvar nova senha</button>' +
+    "</div>");
+  modal.querySelector("#cp-cancel").addEventListener("click", closeModal);
+  modal.querySelector("#cp-save").addEventListener("click", function(){
+    var btn = modal.querySelector("#cp-save");
+    var errBox = modal.querySelector("#cp-error");
+    var newPassword = modal.querySelector("#cp-password").value;
+    var confirmPassword = modal.querySelector("#cp-password-confirm").value;
+    errBox.classList.add("hidden");
+    var validationError = newPassword.length < 6
+      ? "A nova senha precisa ter pelo menos 6 caracteres."
+      : newPassword !== confirmPassword
+        ? "As duas senhas não são iguais. Confira e tente de novo."
+        : null;
+    if(validationError){
+      errBox.textContent = validationError;
+      errBox.classList.remove("hidden");
+      return;
+    }
+    btn.disabled = true; btn.textContent = "Salvando…";
+    changePassword(newPassword).then(function(){
+      closeModal();
+      toast("Senha trocada ✓ Avise a família da nova senha.");
+    }).catch(function(err){
+      btn.disabled = false; btn.textContent = "Salvar nova senha";
+      errBox.textContent = err.message;
+      errBox.classList.remove("hidden");
+    });
+  });
+  setTimeout(function(){ modal.querySelector("#cp-password").focus(); }, 50);
+}
 
 function statusSegHtml(current, type){
   var paidLabel = type === "income" ? "Recebido" : "Pago";
@@ -1310,12 +1487,28 @@ function onItemAction(act, key){
 }
 
 /* ---------------- telas / início ---------------- */
-function showLogin(){
+function showLogin(successMessage){
   $("#app-screen").classList.add("hidden");
+  $("#recovery-screen").classList.add("hidden");
   $("#login-screen").classList.remove("hidden");
+  var successBox = $("#login-success");
+  if(successMessage){
+    successBox.textContent = successMessage;
+    successBox.classList.remove("hidden");
+  } else {
+    successBox.textContent = "";
+    successBox.classList.add("hidden");
+  }
+}
+function showRecovery(){
+  $("#app-screen").classList.add("hidden");
+  $("#login-screen").classList.add("hidden");
+  $("#recovery-screen").classList.remove("hidden");
+  setTimeout(function(){ $("#recovery-password").focus(); }, 50);
 }
 function showApp(){
   $("#login-screen").classList.add("hidden");
+  $("#recovery-screen").classList.add("hidden");
   $("#app-screen").classList.remove("hidden");
   render();
   loadData();
@@ -1330,7 +1523,7 @@ function init(){
     var errBox = $("#login-error");
     errBox.classList.add("hidden");
     btn.disabled = true; btn.textContent = "Entrando…";
-    login($("#login-email").value.trim(), $("#login-password").value)
+    login($("#login-username").value.trim(), $("#login-password").value)
       .then(function(){
         btn.disabled = false; btn.textContent = "Entrar";
         $("#login-password").value = "";
@@ -1342,7 +1535,55 @@ function init(){
         errBox.classList.remove("hidden");
       });
   });
+  $("#recovery-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var btn = $("#recovery-btn");
+    var errBox = $("#recovery-error");
+    var newPassword = $("#recovery-password").value;
+    var confirmPassword = $("#recovery-password-confirm").value;
+    errBox.classList.add("hidden");
+    var validationError = newPassword.length < 6
+      ? "A nova senha precisa ter pelo menos 6 caracteres."
+      : newPassword !== confirmPassword
+        ? "As duas senhas não são iguais. Confira e tente de novo."
+        : null;
+    if(validationError){
+      errBox.textContent = validationError;
+      errBox.classList.remove("hidden");
+      return;
+    }
+    btn.disabled = true; btn.textContent = "Salvando…";
+    saveNewPassword(newPassword).then(function(user){
+      var params = recoveryParams;
+      recoveryParams = null;
+      clearUrlHash();
+      $("#recovery-password").value = "";
+      $("#recovery-password-confirm").value = "";
+      btn.disabled = false; btn.textContent = "Salvar nova senha";
+      if(params && params.refresh_token){
+        // mesmo formato de sessão que o login já guarda
+        saveSession({
+          access_token: params.access_token,
+          refresh_token: params.refresh_token,
+          expires_at: params.expires_at,
+          expires_in: params.expires_in,
+          token_type: params.token_type,
+          user: (user && user.id) ? user : null
+        });
+        showApp();
+        toast("Senha trocada ✓");
+      } else {
+        saveSession(null);
+        showLogin("Senha trocada. Entre com a nova senha.");
+      }
+    }).catch(function(err){
+      btn.disabled = false; btn.textContent = "Salvar nova senha";
+      errBox.textContent = err.message;
+      errBox.classList.remove("hidden");
+    });
+  });
   $("#btn-logout").addEventListener("click", logout);
+  $("#btn-change-password").addEventListener("click", openChangePasswordForm);
   $("#btn-refresh").addEventListener("click", loadData);
   $("#btn-prev-month").addEventListener("click", function(){
     state.month = addMonths(state.month, -1); render();
@@ -1376,7 +1617,10 @@ function init(){
     });
   });
 
-  if(state.session){
+  recoveryParams = parseRecoveryHash(location.hash);
+  if(recoveryParams){
+    showRecovery();
+  } else if(state.session){
     ensureFreshSession().then(showApp, function(){
       saveSession(null); showLogin();
     });
