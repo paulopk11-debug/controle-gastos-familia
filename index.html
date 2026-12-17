@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Controle de Gastos da Família</title>
+<meta name="theme-color" content="#14532d">
+<style>
+  :root{
+    --green:#166534; --green-dark:#14532d; --green-soft:#dcfce7;
+    --red:#b91c1c; --red-soft:#fee2e2;
+    --amber:#b45309; --amber-soft:#fef3c7;
+    --blue:#1d4ed8; --blue-soft:#dbeafe;
+    --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --bg:#f3f6f3; --card:#ffffff;
+    --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:16px; line-height:1.4;
+  }
+  button{font:inherit; cursor:pointer}
+  input,select,textarea{font:inherit}
+  .hidden{display:none !important}
+
+  /* ---------- Login ---------- */
+  #login-screen{
+    min-height:100dvh; display:flex; align-items:center; justify-content:center;
+    padding:20px; background:linear-gradient(160deg,#14532d,#166534 55%,#15803d);
+  }
+  .login-card{
+    background:var(--card); border-radius:20px; padding:28px 22px; width:100%;
+    max-width:400px; box-shadow:0 18px 40px rgba(0,0,0,.25);
+  }
+  .login-card .logo{font-size:44px; text-align:center}
+  .login-card h1{font-size:22px; text-align:center; margin:6px 0 2px}
+  .login-card p.sub{text-align:center; color:var(--muted); margin:0 0 20px; font-size:14px}
+  .field{margin-bottom:14px}
+  .field label{display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:5px}
+  .field input,.field select,.field textarea{
+    width:100%; padding:13px 14px; border:1.5px solid var(--line); border-radius:12px;
+    background:#fff; color:var(--ink); font-size:16px;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{
+    outline:none; border-color:var(--green); box-shadow:0 0 0 3px var(--green-soft);
+  }
+  .btn-primary{
+    width:100%; padding:15px; border:none; border-radius:12px; background:var(--green);
+    color:#fff; font-size:17px; font-weight:700;
+  }
+  .btn-primary:active{background:var(--green-dark)}
+  .btn-primary:disabled{opacity:.6}
+  .login-error{
+    background:var(--red-soft); color:var(--red); border-radius:10px;
+    padding:10px 12px; font-size:14px; margin-bottom:14px;
+  }
+  .login-note{font-size:13px; color:var(--muted); text-align:center; margin-top:16px}
+
+  /* ---------- App ---------- */
+  header.top{
+    background:linear-gradient(135deg,#14532d,#166534); color:#fff;
+    padding:14px 16px 12px; position:sticky; top:0; z-index:20;
+    box-shadow:0 2px 10px rgba(0,0,0,.15);
+  }
+  .top-row{display:flex; align-items:center; gap:10px}
+  .top-row h1{font-size:18px; margin:0; flex:1; overflow-wrap:anywhere}
+  .user-email{font-size:12px; opacity:.85; overflow-wrap:anywhere}
+  .btn-ghost{
+    background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.4);
+    border-radius:10px; padding:8px 12px; font-size:14px; font-weight:600; flex:none;
+  }
+  .month-nav{display:flex; align-items:center; gap:8px; margin-top:12px}
+  .month-nav button{
+    background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.4);
+    border-radius:10px; min-width:44px; height:44px; font-size:20px; font-weight:700;
+  }
+  .month-nav .month-name{flex:1; text-align:center; font-size:18px; font-weight:700; text-transform:capitalize}
+  .month-nav .btn-today{font-size:14px; padding:0 14px}
+
+  main{max-width:720px; margin:0 auto; padding:14px 12px 110px}
+  .notice{
+    background:var(--amber-soft); color:#92400e; border:1px solid #fcd34d;
+    border-radius:12px; padding:10px 12px; font-size:13.5px; margin-bottom:12px;
+  }
+  .summary{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px}
+  .card{
+    background:var(--card); border-radius:var(--radius); padding:14px;
+    box-shadow:0 1px 4px rgba(0,0,0,.06); min-width:0;
+  }
+  .card.balance{grid-column:1 / -1; background:linear-gradient(135deg,#14532d,#15803d); color:#fff}
+  .card .label{font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; opacity:.85}
+  .card .value{font-size:clamp(19px,5.6vw,26px); font-weight:800; overflow-wrap:anywhere; font-variant-numeric:tabular-nums}
+  .card.balance .value{font-size:clamp(26px,8vw,36px)}
+  .value.income{color:var(--green)} .value.expense{color:var(--red)}
+  .value.pending-out{color:var(--amber)} .value.pending-in{color:var(--blue)}
+
+  .toolbar{display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap}
+  .toolbar input[type="search"]{
+    flex:1 1 160px; padding:12px 14px; border:1.5px solid var(--line);
+    border-radius:12px; background:#fff; font-size:16px; min-width:0;
+  }
+  .chip{
+    border:1.5px solid var(--line); background:#fff; border-radius:999px;
+    padding:10px 16px; font-weight:600; font-size:14px;
+  }
+  .chip.active{background:var(--green); border-color:var(--green); color:#fff}
+
+  .day-head{
+    font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase;
+    letter-spacing:.04em; margin:18px 4px 8px; display:flex; justify-content:space-between; gap:8px;
+  }
+  .day-head .day-total{font-variant-numeric:tabular-nums; text-transform:none; letter-spacing:0}
+  .item{
+    background:var(--card); border-radius:var(--radius); padding:14px; margin-bottom:10px;
+    box-shadow:0 1px 4px rgba(0,0,0,.06);
+  }
+  .item-main{display:flex; gap:12px; align-items:flex-start}
+  .item-info{flex:1; min-width:0}
+  .item-desc{font-weight:700; font-size:16.5px; overflow-wrap:anywhere}
+  .item-cat{font-size:13px; color:var(--muted); overflow-wrap:anywhere}
+  .item-amount{
+    font-weight:800; font-size:17px; text-align:right; flex:none; max-width:46%;
+    overflow-wrap:anywhere; font-variant-numeric:tabular-nums;
+  }
+  .item-amount.expense{color:var(--red)} .item-amount.income{color:var(--green)}
+  .badges{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+  .badge{
+    font-size:12px; font-weight:700; border-radius:999px; padding:3px 10px;
+    display:inline-flex; align-items:center; gap:4px;
+  }
+  .badge.fixed{background:#ede9fe; color:#6d28d9}
+  .badge.installment{background:#fce7f3; color:#be185d}
+  .badge.paid{background:var(--green-soft); color:var(--green-dark)}
+  .badge.pending{background:var(--amber-soft); color:var(--amber)}
+  .badge.partial{background:var(--blue-soft); color:var(--blue)}
+  .item-remaining{font-size:13.5px; margin-top:6px; color:var(--muted)}
+  .item-remaining b{color:var(--ink)}
+  .item-note{font-size:13px; color:var(--muted); margin-top:4px; overflow-wrap:anywhere}
+  .item-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+  .item-actions button{
+    border:1.5px solid var(--line); background:#fff; border-radius:10px;
+    padding:10px 14px; font-size:14px; font-weight:700; min-height:44px;
+  }
+  .item-actions .act-pay{background:var(--green); border-color:var(--green); color:#fff}
+  .item-actions .act-partial{border-color:var(--blue); color:var(--blue)}
+  .item-actions .act-delete{border-color:#fecaca; color:var(--red)}
+  .empty{
+    text-align:center; color:var(--muted); padding:44px 16px; font-size:15px;
+  }
+  .empty .big{font-size:40px; display:block; margin-bottom:8px}
+  .loading{text-align:center; color:var(--muted); padding:40px 16px}
+
+  .bottom-bar{
+    position:fixed; left:0; right:0; bottom:0; z-index:20;
+    background:rgba(255,255,255,.96); border-top:1px solid var(--line);
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    display:flex; gap:8px; justify-content:center;
+  }
+  .bottom-bar button{
+    flex:1; max-width:220px; padding:15px 6px; border:none; border-radius:14px;
+    font-size:15.5px; font-weight:800; color:#fff; min-height:54px;
+  }
+  .bottom-bar .add-expense{background:var(--red)}
+  .bottom-bar .add-income{background:var(--green)}
+  .bottom-bar .add-recurring{background:#6d28d9}
+
+  /* ---------- Modal ---------- */
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:40;
+    display:flex; align-items:flex-end; justify-content:center;
+  }
+  @media (min-width:640px){ .modal-backdrop{align-items:center; padding:20px} }
+  .modal{
+    background:#fff; width:100%; max-width:560px; max-height:92dvh; overflow-y:auto;
+    border-radius:20px 20px 0 0; padding:20px 18px calc(18px + env(safe-area-inset-bottom));
+  }
+  @media (min-width:640px){ .modal{border-radius:20px} }
+  .modal h2{margin:0 0 4px; font-size:20px}
+  .modal .modal-sub{color:var(--muted); font-size:14px; margin:0 0 16px}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:420px){ .row2{grid-template-columns:1fr} }
+  .amount-input{font-size:24px !important; font-weight:800; text-align:center; padding:16px !important}
+  .seg{display:flex; gap:8px; margin-bottom:14px}
+  .seg button{
+    flex:1; padding:12px 6px; border:1.5px solid var(--line); background:#fff;
+    border-radius:12px; font-weight:700; font-size:14.5px; min-height:48px;
+  }
+  .seg button.active-paid{background:var(--green-soft); border-color:var(--green); color:var(--green-dark)}
+  .seg button.active-pending{background:var(--amber-soft); border-color:var(--amber); color:var(--amber)}
+  .seg button.active-partial{background:var(--blue-soft); border-color:var(--blue); color:var(--blue)}
+  .seg button.active-kind{background:#ede9fe; border-color:#6d28d9; color:#6d28d9}
+  .hint{font-size:13px; color:var(--muted); margin-top:-6px; margin-bottom:14px}
+  .modal-actions{display:flex; gap:10px; margin-top:18px}
+  .modal-actions button{flex:1; padding:15px; border-radius:12px; font-size:16px; font-weight:800; min-height:54px}
+  .btn-cancel{background:#fff; border:1.5px solid var(--line); color:var(--ink)}
+  .btn-save{background:var(--green); border:none; color:#fff}
+  .btn-save:disabled{opacity:.6}
+  .btn-danger{background:var(--red); border:none; color:#fff}
+  .form-error{
+    background:var(--red-soft); color:var(--red); border-radius:10px;
+    padding:10px 12px; font-size:14px; margin-bottom:14px;
+  }
+  .toast{
+    position:fixed; left:50%; transform:translateX(-50%); bottom:96px; z-index:60;
+    background:#111827; color:#fff; border-radius:12px; padding:12px 18px;
+    font-size:15px; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,.3);
+    max-width:calc(100vw - 32px); text-align:center;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN ===================== -->
+<section id="login-screen" class="hidden">
+  <form class="login-card" id="login-form">
+    <div class="logo">🏠</div>
+    <h1>Controle de Gastos</h1>
+    <p class="sub">da família</p>
+    <div class="login-error hidden" id="login-error"></div>
+    <div class="field">
+      <label for="login-email">E-mail</label>
+      <input id="login-email" type="email" autocomplete="username" required
+             placeholder="seu@email.com">
+    </div>
+    <div class="field">
+      <label for="login-password">Senha</label>
+      <input id="login-password" type="password" autocomplete="current-password" required
+             placeholder="Sua senha">
+    </div>
+    <button class="btn-primary" id="login-btn" type="submit">Entrar</button>
+    <p class="login-note">Use o e-mail e a senha da conta da família.<br>
+    Seus gastos ficam protegidos: só quem tem a senha entra.</p>
+  </form>
+</section>
+
+<!-- ===================== APP ===================== -->
+<div id="app-screen" class="hidden">
+  <header class="top">
+    <div class="top-row">
+      <div style="flex:1;min-width:0">
+        <h1>🏠 Controle de Gastos da Família</h1>
+        <div class="user-email" id="user-email"></div>
+      </div>
+      <button class="btn-ghost" id="btn-refresh" title="Atualizar">↻ Atualizar</button>
+      <button class="btn-ghost" id="btn-logout">Sair</button>
+    </div>
+    <div class="month-nav">
+      <button id="btn-prev-month" aria-label="Mês anterior">‹</button>
+      <div class="month-name" id="month-name"></div>
+      <button class="btn-today" id="btn-today">Hoje</button>
+      <button id="btn-next-month" aria-label="Próximo mês">›</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="notice hidden" id="sync-notice">
+      ⚠️ A situação de pagamento (Pago/Pendente/Parcial) ainda não está
+      sincronizando com a nuvem. Os lançamentos e valores salvam normalmente;
+      a marcação de pago fica guardada só neste aparelho por enquanto.
+    </div>
+
+    <section class="summary">
+      <div class="card balance">
+        <div class="label">Saldo do mês</div>
+        <div class="value" id="sum-balance">R$ 0,00</div>
+      </div>
+      <div class="card">
+        <div class="label">Receitas</div>
+        <div class="value income" id="sum-income">R$ 0,00</div>
+      </div>
+      <div class="card">
+        <div class="label">Despesas</div>
+        <div class="value expense" id="sum-expense">R$ 0,00</div>
+      </div>
+      <div class="card">
+        <div class="label">Falta pagar</div>
+        <div class="value pending-out" id="sum-pending-out">R$ 0,00</div>
+      </div>
+      <div class="card">
+        <div class="label">Falta receber</div>
+        <div class="value pending-in" id="sum-pending-in">R$ 0,00</div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Buscar lançamento…">
+      <button class="chip active" data-filter="all">Todos</button>
+      <button class="chip" data-filter="pending">Pendentes</button>
+      <button class="chip" data-filter="paid">Pagos</button>
+    </div>
+
+    <div id="list"></div>
+  </main>
+
+  <nav class="bottom-bar">
+    <button class="add-expense" id="btn-add-expense">− Gasto</button>
+    <button class="add-income" id="btn-add-income">+ Receita</button>
+    <button class="add-recurring" id="btn-add-recurring">↻ Fixa</button>
+  </nav>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   Controle de Gastos da Família — site com login (Supabase Auth + REST)
+   A chave abaixo é a publishable (pública por design): ela só identifica
+   o projeto. Quem protege os dados é o login + as regras RLS do banco.
+   ===================================================================== */
+var SUPABASE_URL = "https://hehtebewenzutclqskst.supabase.co";
+var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zMvi-nlFvwJuOy0Df87q0Q_yGfb4vY_";
+
+var SESSION_KEY = "cg-familia-session";
+var OVERLAY_KEY = "cg-familia-pagamento-local";
+
+var state = {
+  session: null,          // {access_token, refresh_token, expires_at, user:{id,email}}
+  transactions: [],
+  recurring: [],
+  recurringPayments: {},   // "recurring_id:YYYY-MM" -> row
+  paymentSync: true,       // false quando a nuvem ainda não tem os campos de pagamento
+  month: null,             // "YYYY-MM" exibido
+  filter: "all",
+  search: "",
+  loading: false
+};
+
+var DEFAULT_CATEGORIES = ["Moradia","Mercado","Alimentação","Transporte","Saúde",
+  "Educação","Lazer","Compras","Assinaturas","Cartão de crédito","Transferências",
+  "Salário","Outras receitas","Outros"];
+
+/* ---------------- utilidades ---------------- */
+function $(sel){ return document.querySelector(sel); }
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+var fmtBRL = new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+function money(cents){ return fmtBRL.format((cents||0)/100); }
+function parseMoney(str){
+  if(str == null) return null;
+  var s = String(str).trim().replace(/[R$\s]/g,"");
+  if(!s) return null;
+  if(s.indexOf(",") >= 0){ s = s.replace(/\./g,"").replace(",","."); }
+  var n = Number(s);
+  if(!isFinite(n) || n < 0) return null;
+  return Math.round(n*100);
+}
+function moneyInputValue(cents){
+  if(cents == null) return "";
+  return (cents/100).toFixed(2).replace(".",",");
+}
+function pad2(n){ return (n<10?"0":"")+n; }
+function monthOf(dateStr){ return String(dateStr).slice(0,7); }
+function currentMonth(){
+  var d = new Date();
+  return d.getFullYear()+"-"+pad2(d.getMonth()+1);
+}
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
+}
+function addMonths(month, delta){
+  var y = +month.slice(0,4), m = +month.slice(5,7) - 1 + delta;
+  y += Math.floor(m/12); m = ((m % 12) + 12) % 12;
+  return y + "-" + pad2(m+1);
+}
+function monthDiff(a, b){ // meses de a até b (b - a)
+  return (+b.slice(0,4) - +a.slice(0,4))*12 + (+b.slice(5,7) - +a.slice(5,7));
+}
+function daysInMonth(month){
+  return new Date(+month.slice(0,4), +month.slice(5,7), 0).getDate();
+}
+function monthLabel(month){
+  var d = new Date(+month.slice(0,4), +month.slice(5,7)-1, 1);
+  return d.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+}
+function dayLabel(dateStr){
+  var d = new Date(dateStr + "T12:00:00");
+  return d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"short"});
+}
+function newId(prefix){
+  return prefix + Date.now().toString(36) + "-" +
+    Math.random().toString(36).slice(2,10);
+}
+function toast(msg){
+  var root = $("#toast-root");
+  root.innerHTML = '<div class="toast">' + esc(msg) + "</div>";
+  setTimeout(function(){ root.innerHTML = ""; }, 3200);
+}
+
+
+/* ---------------- sessão / autenticação ---------------- */
+function saveSession(session){
+  state.session = session;
+  if(session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  else localStorage.removeItem(SESSION_KEY);
+}
+function loadSession(){
+  try{
+    var raw = localStorage.getItem(SESSION_KEY);
+    if(raw) state.session = JSON.parse(raw);
+  }catch(e){ state.session = null; }
+}
+function userId(){
+  if(!state.session) return null;
+  if(state.session.user && state.session.user.id) return state.session.user.id;
+  try{ // sub do JWT
+    var payload = state.session.access_token.split(".")[1]
+      .replace(/-/g,"+").replace(/_/g,"/");
+    return JSON.parse(atob(payload)).sub || null;
+  }catch(e){ return null; }
+}
+function sessionExpired(){
+  if(!state.session) return true;
+  var exp = state.session.expires_at;
+  if(!exp) return false;
+  return (exp * 1000) - Date.now() < 60000;
+}
+function authRequest(path, body, useToken){
+  var headers = {
+    "apikey": SUPABASE_PUBLISHABLE_KEY,
+    "Content-Type": "application/json"
+  };
+  if(useToken && state.session)
+    headers["Authorization"] = "Bearer " + state.session.access_token;
+  return fetch(SUPABASE_URL + path, {
+    method: "POST", headers: headers,
+    body: body ? JSON.stringify(body) : undefined
+  }).then(function(res){
+    return res.text().then(function(text){
+      var data = null;
+      try{ data = text ? JSON.parse(text) : null; }catch(e){}
+      return {status: res.status, data: data};
+    });
+  });
+}
+function login(email, password){
+  return authRequest("/auth/v1/token?grant_type=password",
+    {email: email, password: password}, false)
+  .then(function(r){
+    if(r.status !== 200 || !r.data || !r.data.access_token){
+      var msg = (r.data && (r.data.error_description || r.data.msg || r.data.message)) || "";
+      if(/unregistered api key|no api key/i.test(msg))
+        throw new Error("A chave pública do site está desatualizada. Avise o Paulo para atualizar o site.");
+      if(/invalid/i.test(msg)) throw new Error("E-mail ou senha incorretos. Confira e tente de novo.");
+      throw new Error(msg || "Não consegui entrar agora. Tente de novo em instantes.");
+    }
+    saveSession(r.data);
+  });
+}
+function refreshSession(){
+  if(!state.session || !state.session.refresh_token)
+    return Promise.reject(new Error("sem sessão"));
+  return authRequest("/auth/v1/token?grant_type=refresh_token",
+    {refresh_token: state.session.refresh_token}, false)
+  .then(function(r){
+    if(r.status !== 200 || !r.data || !r.data.access_token)
+      throw new Error("sessão expirada");
+    saveSession(r.data);
+  });
+}
+function ensureFreshSession(){
+  if(!state.session) return Promise.reject(new Error("sem sessão"));
+  if(!sessionExpired()) return Promise.resolve();
+  return refreshSession();
+}
+function logout(){
+  var done = function(){ saveSession(null); showLogin(); };
+  if(!state.session){ done(); return; }
+  authRequest("/auth/v1/logout", null, true).then(done, done);
+}
+
+/* ---------------- REST (PostgREST) ---------------- */
+function restRequest(method, path, body, prefer, retried){
+  return ensureFreshSession().then(function(){
+    var headers = {
+      "apikey": SUPABASE_PUBLISHABLE_KEY,
+      "Authorization": "Bearer " + state.session.access_token,
+      "Content-Type": "application/json"
+    };
+    if(prefer) headers["Prefer"] = prefer;
+    return fetch(SUPABASE_URL + path, {
+      method: method, headers: headers,
+      body: body != null ? JSON.stringify(body) : undefined
+    });
+  }).then(function(res){
+    return res.text().then(function(text){
+      var data = null;
+      try{ data = text ? JSON.parse(text) : null; }catch(e){}
+      if(res.status === 401 && !retried){
+        // token vencido no meio do caminho: tenta renovar uma vez
+        return refreshSession().then(function(){
+          return restRequest(method, path, body, prefer, true);
+        }, function(){
+          saveSession(null); showLogin();
+          throw new Error("Sua sessão expirou. Entre de novo.");
+        });
+      }
+      if(res.status === 401){
+        saveSession(null); showLogin();
+        throw new Error("Sua sessão expirou. Entre de novo.");
+      }
+      return {status: res.status, data: data, raw: text};
+    });
+  });
+}
+function isMissingSchema(r){
+  if(r.status !== 400 && r.status !== 404) return false;
+  var body = r.raw || "";
+  return body.indexOf("PGRST204") >= 0 || body.indexOf("PGRST205") >= 0 ||
+    body.indexOf("Could not find the table") >= 0 ||
+    body.indexOf("payment_status") >= 0 ||
+    body.indexOf("paid_amount_cents") >= 0 ||
+    body.indexOf("recurring_payments") >= 0;
+}
+function restError(r, fallback){
+  var msg = r.data && (r.data.message || r.data.hint || r.data.details);
+  return new Error(msg || fallback || ("Erro " + r.status + " ao falar com a nuvem."));
+}
+function upsertRow(table, row){
+  return restRequest("POST", "/rest/v1/" + table + "?on_conflict=id", row,
+    "resolution=merge-duplicates,return=representation");
+}
+
+/* overlay local da situação de pagamento (enquanto a nuvem não tem os campos) */
+function loadOverlay(){
+  try{ return JSON.parse(localStorage.getItem(OVERLAY_KEY)) || {tx:{},rec:{}}; }
+  catch(e){ return {tx:{},rec:{}}; }
+}
+function saveOverlay(ov){ localStorage.setItem(OVERLAY_KEY, JSON.stringify(ov)); }
+function overlaySet(kind, key, status, paidCents){
+  var ov = loadOverlay();
+  ov[kind][key] = {status: status, paid: paidCents};
+  saveOverlay(ov);
+}
+function overlayClear(){
+  localStorage.removeItem(OVERLAY_KEY);
+}
+
+/* ---------------- carregar dados ---------------- */
+function loadData(){
+  state.loading = true; render();
+  var txP = restRequest("GET",
+    "/rest/v1/transactions?select=*&deleted=eq.false&order=date.asc");
+  var recP = restRequest("GET",
+    "/rest/v1/recurring_expenses?select=*&deleted=eq.false&order=description.asc");
+  var payP = restRequest("GET",
+    "/rest/v1/recurring_payments?select=*&deleted=eq.false")
+    .then(function(r){
+      if(isMissingSchema(r)) return {missing: true, rows: []};
+      if(r.status >= 400) throw restError(r);
+      return {missing: false, rows: r.data || []};
+    }, function(){ return {missing: true, rows: []}; });
+
+  return Promise.all([txP, recP, payP]).then(function(results){
+    var txR = results[0], recR = results[1], payR = results[2];
+    if(txR.status >= 400) throw restError(txR, "Não consegui carregar os lançamentos.");
+    if(recR.status >= 400) throw restError(recR, "Não consegui carregar as fixas.");
+
+    state.transactions = txR.data || [];
+    state.recurring = recR.data || [];
+    state.recurringPayments = {};
+    payR.rows.forEach(function(row){
+      state.recurringPayments[row.recurring_id + ":" + row.month] = row;
+    });
+
+    // A nuvem já tem os campos de pagamento?
+    var txHasPayment = state.transactions.length === 0 ||
+      Object.prototype.hasOwnProperty.call(state.transactions[0], "payment_status");
+    state.paymentSync = txHasPayment && !payR.missing;
+    if(state.paymentSync) overlayClear();
+    state.loading = false;
+    render();
+  }).catch(function(err){
+    state.loading = false;
+    render();
+    toast(err.message || "Erro ao carregar. Verifique a internet e toque em Atualizar.");
+  });
+}
+
+/* ---------------- modelo do mês ---------------- */
+function paymentOf(status, paidCents, amountCents){
+  status = status || "paid";
+  var paid = status === "paid" ? amountCents
+           : status === "partial" ? Math.min(paidCents || 0, amountCents)
+           : 0;
+  return {status: status, paidCents: paid, remainingCents: amountCents - paid};
+}
+function recurringOccurrence(rec, month){
+  // Retorna {amountCents, date, installmentNumber} ou null se não entra no mês.
+  var day = Math.min(rec.day_of_month, daysInMonth(month));
+  var date = month + "-" + pad2(day);
+  if(rec.kind === "fixed"){
+    if(month < rec.start_month) return null;
+    if(rec.end_month && month > rec.end_month) return null;
+    return {amountCents: rec.amount_cents, date: date, installmentNumber: null};
+  }
+  // parcelada
+  var idx = monthDiff(rec.start_month, month); // 0-based
+  if(idx < 0 || idx >= rec.installment_total) return null;
+  var amount = idx < rec.installment_total - 1
+    ? rec.amount_cents
+    : rec.total_cents - rec.amount_cents * (rec.installment_total - 1);
+  return {amountCents: amount, date: date, installmentNumber: idx + 1};
+}
+function monthItems(month){
+  var items = [];
+  var ov = loadOverlay();
+  state.transactions.forEach(function(tx){
+    if(monthOf(tx.date) !== month) return;
+    var status = tx.payment_status, paid = tx.paid_amount_cents;
+    if(status == null && ov.tx[tx.id]){
+      status = ov.tx[tx.id].status; paid = ov.tx[tx.id].paid;
+    }
+    var p = paymentOf(status || "paid", paid, tx.amount_cents);
+    items.push({
+      key: "tx:" + tx.id, kind: "single", id: tx.id, type: tx.type,
+      description: tx.description, category: tx.category, note: tx.note || "",
+      date: tx.date, amountCents: tx.amount_cents,
+      status: p.status, paidCents: p.paidCents, remainingCents: p.remainingCents,
+      installmentNumber: null, installmentTotal: null, recurring: null, tx: tx
+    });
+  });
+  state.recurring.forEach(function(rec){
+    var occ = recurringOccurrence(rec, month);
+    if(!occ) return;
+    var payRow = state.recurringPayments[rec.id + ":" + month];
+    var status, paid;
+    if(payRow){ status = payRow.payment_status; paid = payRow.paid_amount_cents; }
+    else if(ov.rec[rec.id + ":" + month]){
+      status = ov.rec[rec.id + ":" + month].status;
+      paid = ov.rec[rec.id + ":" + month].paid;
+    } else { status = "pending"; paid = null; }
+    var p = paymentOf(status, paid, occ.amountCents);
+    items.push({
+      key: "rec:" + rec.id + ":" + month, kind: rec.kind, id: rec.id,
+      type: "expense", description: rec.description, category: rec.category,
+      note: rec.note || "", date: occ.date, amountCents: occ.amountCents,
+      status: p.status, paidCents: p.paidCents, remainingCents: p.remainingCents,
+      installmentNumber: occ.installmentNumber,
+      installmentTotal: rec.installment_total || null,
+      recurring: rec, tx: null
+    });
+  });
+  items.sort(function(a,b){
+    if(a.date !== b.date) return a.date < b.date ? 1 : -1; // mais recente primeiro
+    return a.description.localeCompare(b.description, "pt-BR");
+  });
+  return items;
+}
+function monthTotals(items){
+  var t = {income:0, expense:0, pendingOut:0, pendingIn:0};
+  items.forEach(function(it){
+    if(it.type === "income"){ t.income += it.amountCents; t.pendingIn += it.remainingCents; }
+    else { t.expense += it.amountCents; t.pendingOut += it.remainingCents; }
+  });
+  t.balance = t.income - t.expense;
+  return t;
+}
+function knownCategories(){
+  var set = {};
+  DEFAULT_CATEGORIES.forEach(function(c){ set[c] = true; });
+  state.transactions.forEach(function(tx){ if(tx.category) set[tx.category] = true; });
+  state.recurring.forEach(function(r){ if(r.category) set[r.category] = true; });
+  return Object.keys(set).sort(function(a,b){ return a.localeCompare(b,"pt-BR"); });
+}
+
+/* ---------------- gravar dados ---------------- */
+function baseRow(id){
+  return {
+    id: id,
+    user_id: userId(),
+    updated_at: new Date().toISOString(),
+    deleted: false
+  };
+}
+function saveTransaction(tx){
+  // tx: {id,type,description,amount_cents,category,date,note,payment_status,paid_amount_cents}
+  var row = Object.assign(baseRow(tx.id), tx);
+  return upsertRow("transactions", row).then(function(r){
+    if(r.status < 400) return r;
+    if(isMissingSchema(r)){
+      // nuvem antiga: grava sem os campos de pagamento e guarda a situação aqui
+      state.paymentSync = false;
+      overlaySet("tx", tx.id, tx.payment_status, tx.paid_amount_cents);
+      var stripped = Object.assign({}, row);
+      delete stripped.payment_status;
+      delete stripped.paid_amount_cents;
+      return upsertRow("transactions", stripped).then(function(r2){
+        if(r2.status >= 400) throw restError(r2, "Não consegui salvar o lançamento.");
+        return r2;
+      });
+    }
+    throw restError(r, "Não consegui salvar o lançamento.");
+  });
+}
+function saveRecurring(rec){
+  var row = Object.assign(baseRow(rec.id), rec);
+  return upsertRow("recurring_expenses", row).then(function(r){
+    if(r.status >= 400) throw restError(r, "Não consegui salvar a despesa fixa/parcelada.");
+    return r;
+  });
+}
+function saveRecurringPayment(recurringId, month, status, paidCents){
+  var row = Object.assign(baseRow(recurringId + ":" + month), {
+    recurring_id: recurringId,
+    month: month,
+    payment_status: status,
+    paid_amount_cents: status === "partial" ? paidCents : null
+  });
+  return upsertRow("recurring_payments", row).then(function(r){
+    if(r.status < 400){
+      state.recurringPayments[recurringId + ":" + month] = row;
+      return r;
+    }
+    if(isMissingSchema(r)){
+      state.paymentSync = false;
+      overlaySet("rec", recurringId + ":" + month, status,
+        status === "partial" ? paidCents : null);
+      return r;
+    }
+    throw restError(r, "Não consegui salvar a situação de pagamento.");
+  });
+}
+function tombstone(table, row){
+  var dead = Object.assign({}, row, {
+    user_id: userId(),
+    updated_at: new Date().toISOString(),
+    deleted: true
+  });
+  // não mandar campos que a nuvem antiga não conhece
+  if(table === "transactions" && !state.paymentSync){
+    delete dead.payment_status;
+    delete dead.paid_amount_cents;
+  }
+  return upsertRow(table, dead).then(function(r){
+    if(r.status >= 400 && isMissingSchema(r) && table === "transactions"){
+      delete dead.payment_status;
+      delete dead.paid_amount_cents;
+      return upsertRow(table, dead);
+    }
+    return r;
+  }).then(function(r){
+    if(r.status >= 400) throw restError(r, "Não consegui excluir.");
+    return r;
+  });
+}
+function setItemPayment(item, status, paidCents){
+  if(item.kind === "single"){
+    var tx = Object.assign({}, item.tx, {
+      payment_status: status,
+      paid_amount_cents: status === "partial" ? paidCents : null
+    });
+    delete tx.created_at;
+    return saveTransaction(tx);
+  }
+  return saveRecurringPayment(item.id, state.month, status, paidCents);
+}
+
+/* ---------------- renderização ---------------- */
+function statusBadge(item){
+  if(item.status === "paid")
+    return '<span class="badge paid">✓ ' +
+      (item.type === "income" ? "Recebido" : "Pago") + "</span>";
+  if(item.status === "partial")
+    return '<span class="badge partial">◐ Parcial</span>';
+  return '<span class="badge pending">⏳ Pendente</span>';
+}
+function itemHtml(item){
+  var badges = "";
+  if(item.kind === "fixed") badges += '<span class="badge fixed">↻ Fixa</span>';
+  if(item.kind === "installment")
+    badges += '<span class="badge installment">Parcela ' +
+      item.installmentNumber + "/" + item.installmentTotal + "</span>";
+  badges += statusBadge(item);
+
+  var remaining = "";
+  if(item.status === "partial"){
+    remaining = '<div class="item-remaining">Já ' +
+      (item.type === "income" ? "recebido" : "pago") + ": <b>" + money(item.paidCents) +
+      "</b> · Falta: <b>" + money(item.remainingCents) + "</b></div>";
+  } else if(item.status === "pending"){
+    remaining = '<div class="item-remaining">Falta ' +
+      (item.type === "income" ? "receber" : "pagar") + ": <b>" +
+      money(item.remainingCents) + "</b></div>";
+  }
+
+  var payLabel = item.type === "income" ? "Marcar recebido" : "Marcar pago";
+  var actions = "";
+  if(item.status !== "paid")
+    actions += '<button class="act-pay" data-act="pay" data-key="' + esc(item.key) +
+      '">✓ ' + payLabel + "</button>";
+  else
+    actions += '<button data-act="unpay" data-key="' + esc(item.key) +
+      '">Voltar p/ pendente</button>';
+  actions += '<button class="act-partial" data-act="partial" data-key="' +
+    esc(item.key) + '">Pagamento parcial</button>';
+  actions += '<button data-act="edit" data-key="' + esc(item.key) + '">✏️ Editar</button>';
+  actions += '<button class="act-delete" data-act="delete" data-key="' +
+    esc(item.key) + '">Excluir</button>';
+
+  return '<article class="item">' +
+    '<div class="item-main">' +
+      '<div class="item-info">' +
+        '<div class="item-desc">' + esc(item.description) + "</div>" +
+        '<div class="item-cat">' + esc(item.category) + "</div>" +
+        '<div class="badges">' + badges + "</div>" +
+        remaining +
+        (item.note ? '<div class="item-note">' + esc(item.note) + "</div>" : "") +
+      "</div>" +
+      '<div class="item-amount ' + item.type + '">' +
+        (item.type === "income" ? "+" : "−") + " " + money(item.amountCents) +
+      "</div>" +
+    "</div>" +
+    '<div class="item-actions">' + actions + "</div>" +
+  "</article>";
+}
+function render(){
+  if(!state.session) return;
+  $("#user-email").textContent = (state.session.user && state.session.user.email) || "";
+  $("#month-name").textContent = monthLabel(state.month);
+  $("#sync-notice").classList.toggle("hidden", state.paymentSync);
+
+  var items = monthItems(state.month);
+  var totals = monthTotals(items);
+  $("#sum-balance").textContent = money(totals.balance);
+  $("#sum-income").textContent = money(totals.income);
+  $("#sum-expense").textContent = money(totals.expense);
+  $("#sum-pending-out").textContent = money(totals.pendingOut);
+  $("#sum-pending-in").textContent = money(totals.pendingIn);
+
+  var visible = items.filter(function(it){
+    if(state.filter === "pending" && it.status === "paid") return false;
+    if(state.filter === "paid" && it.status !== "paid") return false;
+    if(state.search){
+      var q = state.search.toLowerCase();
+      var hay = (it.description + " " + it.category).toLowerCase();
+      if(hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+
+  var list = $("#list");
+  if(state.loading && items.length === 0){
+    list.innerHTML = '<div class="loading">Carregando lançamentos…</div>';
+    return;
+  }
+  if(visible.length === 0){
+    list.innerHTML = '<div class="empty"><span class="big">🧾</span>' +
+      (items.length === 0
+        ? "Nenhum lançamento neste mês ainda.<br>Toque em <b>− Gasto</b> ou <b>+ Receita</b> para começar."
+        : "Nada encontrado com esse filtro/busca.") +
+      "</div>";
+    return;
+  }
+  var html = "", lastDay = null;
+  var dayTotals = {};
+  visible.forEach(function(it){
+    var signed = it.type === "income" ? it.amountCents : -it.amountCents;
+    dayTotals[it.date] = (dayTotals[it.date] || 0) + signed;
+  });
+  visible.forEach(function(it){
+    if(it.date !== lastDay){
+      lastDay = it.date;
+      html += '<div class="day-head"><span>' + esc(dayLabel(it.date)) +
+        '</span><span class="day-total">' + money(dayTotals[it.date]) + "</span></div>";
+    }
+    html += itemHtml(it);
+  });
+  list.innerHTML = html;
+  list.querySelectorAll("[data-act]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      onItemAction(btn.getAttribute("data-act"), btn.getAttribute("data-key"));
+    });
+  });
+}
+function findItem(key){
+  var items = monthItems(state.month);
+  for(var i = 0; i < items.length; i++)
+    if(items[i].key === key) return items[i];
+  return null;
+}
+
+/* ---------------- modais e formulários ---------------- */
+function openModal(html){
+  var root = $("#modal-root");
+  root.innerHTML = '<div class="modal-backdrop"><div class="modal">' + html + "</div></div>";
+  root.querySelector(".modal-backdrop").addEventListener("click", function(e){
+    if(e.target === e.currentTarget) closeModal();
+  });
+  return root.querySelector(".modal");
+}
+function closeModal(){ $("#modal-root").innerHTML = ""; }
+
+function statusSegHtml(current, type){
+  var paidLabel = type === "income" ? "Recebido" : "Pago";
+  return '<div class="field"><label>Situação</label>' +
+    '<div class="seg" id="f-status-seg">' +
+      '<button type="button" data-status="paid">✓ ' + paidLabel + "</button>" +
+      '<button type="button" data-status="pending">⏳ Pendente</button>' +
+      '<button type="button" data-status="partial">◐ Parcial</button>' +
+    "</div></div>" +
+    '<div class="field hidden" id="f-paid-wrap">' +
+      '<label for="f-paid">Valor já ' + (type === "income" ? "recebido" : "pago") + ' (R$)</label>' +
+      '<input id="f-paid" inputmode="decimal" placeholder="0,00">' +
+      '<div class="hint" id="f-paid-hint"></div>' +
+    "</div>";
+}
+function wireStatusSeg(modal, initialStatus, initialPaidCents, amountGetter, type){
+  var current = initialStatus || "paid";
+  var seg = modal.querySelector("#f-status-seg");
+  var wrap = modal.querySelector("#f-paid-wrap");
+  var paidInput = modal.querySelector("#f-paid");
+  var hint = modal.querySelector("#f-paid-hint");
+  if(initialPaidCents) paidInput.value = moneyInputValue(initialPaidCents);
+  function paint(){
+    seg.querySelectorAll("button").forEach(function(b){
+      var s = b.getAttribute("data-status");
+      b.className = s === current ? "active-" + s : "";
+    });
+    wrap.classList.toggle("hidden", current !== "partial");
+    updateHint();
+  }
+  function updateHint(){
+    if(current !== "partial") return;
+    var total = amountGetter();
+    var paid = parseMoney(paidInput.value);
+    if(total && paid != null && paid < total)
+      hint.textContent = "Falta " + money(total - paid) + " de " + money(total) + ".";
+    else if(total)
+      hint.textContent = "Informe um valor menor que o total (" + money(total) + ").";
+    else hint.textContent = "";
+  }
+  seg.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){
+      current = b.getAttribute("data-status"); paint();
+    });
+  });
+  paidInput.addEventListener("input", updateHint);
+  paint();
+  return {
+    getStatus: function(){ return current; },
+    getPaidCents: function(){ return parseMoney(paidInput.value); },
+    refreshHint: updateHint
+  };
+}
+function validatePayment(status, paidCents, amountCents, type){
+  if(status !== "partial") return null;
+  if(paidCents == null || paidCents <= 0)
+    return "Informe quanto já foi " + (type === "income" ? "recebido" : "pago") + ".";
+  if(paidCents >= amountCents)
+    return "O valor parcial precisa ser menor que o total. Se já pagou tudo, escolha Pago.";
+  return null;
+}
+function categoriesDatalist(){
+  return '<datalist id="cat-list">' +
+    knownCategories().map(function(c){
+      return '<option value="' + esc(c) + '">';
+    }).join("") + "</datalist>";
+}
+
+function openTransactionForm(type, item){
+  var isEdit = !!item;
+  var tx = isEdit ? item.tx : null;
+  var title = isEdit ? "Editar lançamento"
+    : type === "income" ? "Nova receita" : "Novo gasto";
+  var modal = openModal(
+    "<h2>" + title + "</h2>" +
+    '<p class="modal-sub">' + (type === "income" ? "Dinheiro que entra" : "Dinheiro que sai") +
+      " — fica salvo para toda a família.</p>" +
+    '<div class="form-error hidden" id="f-error"></div>' +
+    '<div class="field"><label for="f-desc">Descrição</label>' +
+      '<input id="f-desc" placeholder="Ex.: Mercado, conta de luz…" value="' +
+      esc(isEdit ? tx.description : "") + '"></div>' +
+    '<div class="field"><label for="f-amount">Valor (R$)</label>' +
+      '<input id="f-amount" class="amount-input" inputmode="decimal" placeholder="0,00" value="' +
+      esc(isEdit ? moneyInputValue(tx.amount_cents) : "") + '"></div>' +
+    '<div class="row2">' +
+      '<div class="field"><label for="f-cat">Categoria</label>' +
+        '<input id="f-cat" list="cat-list" value="' +
+        esc(isEdit ? tx.category : (type === "income" ? "Outras receitas" : "Outros")) +
+        '">' + categoriesDatalist() + "</div>" +
+      '<div class="field"><label for="f-date">Data</label>' +
+        '<input id="f-date" type="date" value="' +
+        esc(isEdit ? tx.date : (monthOf(todayStr()) === state.month
+          ? todayStr() : state.month + "-01")) + '"></div>' +
+    "</div>" +
+    statusSegHtml(isEdit ? item.status : "paid", type) +
+    '<div class="field"><label for="f-note">Observação (opcional)</label>' +
+      '<input id="f-note" value="' + esc(isEdit ? (tx.note || "") : "") + '"></div>' +
+    '<div class="modal-actions">' +
+      '<button class="btn-cancel" id="f-cancel">Cancelar</button>' +
+      '<button class="btn-save" id="f-save">Salvar</button>' +
+    "</div>"
+  );
+  var amountInput = modal.querySelector("#f-amount");
+  var statusCtl = wireStatusSeg(modal, isEdit ? item.status : "paid",
+    isEdit && item.status === "partial" ? item.paidCents : null,
+    function(){ return parseMoney(amountInput.value); }, type);
+  amountInput.addEventListener("input", statusCtl.refreshHint);
+  modal.querySelector("#f-cancel").addEventListener("click", closeModal);
+  modal.querySelector("#f-save").addEventListener("click", function(){
+    var btn = this;
+    var errBox = modal.querySelector("#f-error");
+    var desc = modal.querySelector("#f-desc").value.trim();
+    var amount = parseMoney(amountInput.value);
+    var cat = modal.querySelector("#f-cat").value.trim() || "Outros";
+    var date = modal.querySelector("#f-date").value;
+    var note = modal.querySelector("#f-note").value.trim();
+    var status = statusCtl.getStatus();
+    var paid = status === "partial" ? statusCtl.getPaidCents() : null;
+    var err = !desc ? "Escreva uma descrição."
+      : (!amount || amount <= 0) ? "Informe um valor maior que zero."
+      : !date ? "Escolha a data."
+      : validatePayment(status, paid, amount, type);
+    if(err){
+      errBox.textContent = err; errBox.classList.remove("hidden"); return;
+    }
+    btn.disabled = true; btn.textContent = "Salvando…";
+    saveTransaction({
+      id: isEdit ? tx.id : newId("web-"),
+      type: type, description: desc, amount_cents: amount,
+      category: cat, date: date, note: note,
+      payment_status: status, paid_amount_cents: paid
+    }).then(function(){
+      closeModal();
+      toast(isEdit ? "Lançamento atualizado ✓" : "Lançamento salvo ✓");
+      return loadData();
+    }).catch(function(e){
+      btn.disabled = false; btn.textContent = "Salvar";
+      errBox.textContent = e.message; errBox.classList.remove("hidden");
+    });
+  });
+  setTimeout(function(){ modal.querySelector("#f-desc").focus(); }, 50);
+}
+
+function openRecurringForm(item){
+  var isEdit = !!item;
+  var rec = isEdit ? item.recurring : null;
+  var kind = isEdit ? rec.kind : "fixed";
+  var modal = openModal(
+    "<h2>" + (isEdit ? "Editar fixa/parcelada" : "Nova fixa ou parcelada") + "</h2>" +
+    '<p class="modal-sub">Entra todo mês na lista, já como <b>Pendente</b>, ' +
+      "e a família marca pago mês a mês." +
+      (isEdit ? " Editar aqui muda todos os meses." : "") + "</p>" +
+    '<div class="form-error hidden" id="f-error"></div>' +
+    '<div class="seg" id="f-kind-seg">' +
+      '<button type="button" data-kind="fixed">↻ Fixa mensal</button>' +
+      '<button type="button" data-kind="installment">▦ Parcelada</button>' +
+    "</div>" +
+    '<div class="field"><label for="f-desc">Descrição</label>' +
+      '<input id="f-desc" placeholder="Ex.: Aluguel, internet, geladeira…" value="' +
+      esc(isEdit ? rec.description : "") + '"></div>' +
+    '<div id="f-fixed-fields">' +
+      '<div class="field"><label for="f-amount">Valor por mês (R$)</label>' +
+        '<input id="f-amount" class="amount-input" inputmode="decimal" placeholder="0,00" value="' +
+        esc(isEdit && rec.kind === "fixed" ? moneyInputValue(rec.amount_cents) : "") + '"></div>' +
+    "</div>" +
+    '<div id="f-inst-fields" class="hidden">' +
+      '<div class="seg" id="f-inst-mode">' +
+        '<button type="button" data-mode="total">Valor total</button>' +
+        '<button type="button" data-mode="parcel">Valor da parcela</button>' +
+      "</div>" +
+      '<div class="row2">' +
+        '<div class="field"><label for="f-inst-amount" id="f-inst-amount-label">Valor total (R$)</label>' +
+          '<input id="f-inst-amount" inputmode="decimal" placeholder="0,00" value="' +
+          esc(isEdit && rec.kind === "installment" ? moneyInputValue(rec.total_cents) : "") + '"></div>' +
+        '<div class="field"><label for="f-inst-count">Nº de parcelas</label>' +
+          '<input id="f-inst-count" type="number" min="2" max="60" inputmode="numeric" value="' +
+          esc(isEdit && rec.kind === "installment" ? rec.installment_total : 12) + '"></div>' +
+      "</div>" +
+      '<div class="hint" id="f-inst-preview"></div>' +
+    "</div>" +
+    '<div class="row2">' +
+      '<div class="field"><label for="f-cat">Categoria</label>' +
+        '<input id="f-cat" list="cat-list" value="' +
+        esc(isEdit ? rec.category : "Moradia") + '">' + categoriesDatalist() + "</div>" +
+      '<div class="field"><label for="f-day">Dia do vencimento</label>' +
+        '<input id="f-day" type="number" min="1" max="31" inputmode="numeric" value="' +
+        esc(isEdit ? rec.day_of_month : 10) + '"></div>' +
+    "</div>" +
+    '<div class="row2">' +
+      '<div class="field"><label for="f-start">Primeiro mês</label>' +
+        '<input id="f-start" type="month" value="' +
+        esc(isEdit ? rec.start_month : state.month) + '"></div>' +
+      '<div class="field" id="f-end-wrap"><label for="f-end">Último mês (opcional)</label>' +
+        '<input id="f-end" type="month" value="' +
+        esc(isEdit && rec.end_month ? rec.end_month : "") + '"></div>' +
+    "</div>" +
+    statusSegHtml(isEdit ? item.status : "pending", "expense") +
+    '<div class="hint">A situação acima vale só para ' +
+      esc(monthLabel(state.month)) + ".</div>" +
+    '<div class="field"><label for="f-note">Observação (opcional)</label>' +
+      '<input id="f-note" value="' + esc(isEdit ? (rec.note || "") : "") + '"></div>' +
+    '<div class="modal-actions">' +
+      '<button class="btn-cancel" id="f-cancel">Cancelar</button>' +
+      '<button class="btn-save" id="f-save">Salvar</button>' +
+    "</div>"
+  );
+
+  var instMode = "total";
+  function paintKind(){
+    modal.querySelectorAll("#f-kind-seg button").forEach(function(b){
+      b.className = b.getAttribute("data-kind") === kind ? "active-kind" : "";
+    });
+    modal.querySelector("#f-fixed-fields").classList.toggle("hidden", kind !== "fixed");
+    modal.querySelector("#f-inst-fields").classList.toggle("hidden", kind !== "installment");
+    modal.querySelector("#f-end-wrap").classList.toggle("hidden", kind !== "fixed");
+    paintInst();
+  }
+  function instValues(){
+    var raw = parseMoney(modal.querySelector("#f-inst-amount").value);
+    var count = parseInt(modal.querySelector("#f-inst-count").value, 10);
+    if(!raw || raw <= 0 || !count || count < 2 || count > 60) return null;
+    if(instMode === "total"){
+      var base = Math.floor(raw / count);
+      if(base <= 0) return null;
+      return {total: raw, base: base, count: count,
+              last: raw - base * (count - 1)};
+    }
+    return {total: raw * count, base: raw, count: count, last: raw};
+  }
+  function paintInst(){
+    modal.querySelectorAll("#f-inst-mode button").forEach(function(b){
+      b.className = b.getAttribute("data-mode") === instMode ? "active-kind" : "";
+    });
+    modal.querySelector("#f-inst-amount-label").textContent =
+      instMode === "total" ? "Valor total (R$)" : "Valor de cada parcela (R$)";
+    var v = instValues();
+    modal.querySelector("#f-inst-preview").textContent = v
+      ? v.count + "x de " + money(v.base) +
+        (v.last !== v.base ? " (última de " + money(v.last) + ")" : "") +
+        " · total " + money(v.total)
+      : "";
+  }
+  modal.querySelectorAll("#f-kind-seg button").forEach(function(b){
+    b.addEventListener("click", function(){ kind = b.getAttribute("data-kind"); paintKind(); });
+  });
+  modal.querySelectorAll("#f-inst-mode button").forEach(function(b){
+    b.addEventListener("click", function(){ instMode = b.getAttribute("data-mode"); paintInst(); });
+  });
+  modal.querySelector("#f-inst-amount").addEventListener("input", paintInst);
+  modal.querySelector("#f-inst-count").addEventListener("input", paintInst);
+
+  function currentAmount(){
+    if(kind === "fixed") return parseMoney(modal.querySelector("#f-amount").value);
+    var v = instValues();
+    return v ? v.base : null;
+  }
+  var statusCtl = wireStatusSeg(modal, isEdit ? item.status : "pending",
+    isEdit && item.status === "partial" ? item.paidCents : null,
+    currentAmount, "expense");
+  modal.querySelector("#f-amount").addEventListener("input", statusCtl.refreshHint);
+  modal.querySelector("#f-inst-amount").addEventListener("input", statusCtl.refreshHint);
+  paintKind();
+
+  modal.querySelector("#f-cancel").addEventListener("click", closeModal);
+  modal.querySelector("#f-save").addEventListener("click", function(){
+    var btn = this;
+    var errBox = modal.querySelector("#f-error");
+    var desc = modal.querySelector("#f-desc").value.trim();
+    var cat = modal.querySelector("#f-cat").value.trim() || "Outros";
+    var day = parseInt(modal.querySelector("#f-day").value, 10);
+    var start = modal.querySelector("#f-start").value;
+    var end = modal.querySelector("#f-end").value || null;
+    var note = modal.querySelector("#f-note").value.trim();
+    var status = statusCtl.getStatus();
+    var paid = status === "partial" ? statusCtl.getPaidCents() : null;
+
+    var amount = null, total = null, count = null, err = null;
+    if(!desc) err = "Escreva uma descrição.";
+    else if(!day || day < 1 || day > 31) err = "Dia do vencimento entre 1 e 31.";
+    else if(!start) err = "Escolha o primeiro mês.";
+    else if(kind === "fixed"){
+      amount = parseMoney(modal.querySelector("#f-amount").value);
+      if(!amount || amount <= 0) err = "Informe o valor por mês.";
+      else if(end && end < start) err = "O último mês não pode ser antes do primeiro.";
+    } else {
+      var v = instValues();
+      if(!v) err = "Informe o valor e o número de parcelas (2 a 60).";
+      else { amount = v.base; total = v.total; count = v.count; end = null; }
+    }
+    if(!err) err = validatePayment(status, paid, amount, "expense");
+    if(err){
+      errBox.textContent = err; errBox.classList.remove("hidden"); return;
+    }
+    btn.disabled = true; btn.textContent = "Salvando…";
+    var recId = isEdit ? rec.id : newId("web-rec-");
+    saveRecurring({
+      id: recId, kind: kind, description: desc, category: cat,
+      amount_cents: amount, total_cents: total, installment_total: count,
+      day_of_month: day, start_month: start, end_month: end, note: note
+    }).then(function(){
+      // situação vale para o mês exibido (se a ocorrência existe nele)
+      var probe = {kind: kind, amount_cents: amount, total_cents: total,
+        installment_total: count, day_of_month: day,
+        start_month: start, end_month: end};
+      if(recurringOccurrence(probe, state.month))
+        return saveRecurringPayment(recId, state.month, status, paid);
+    }).then(function(){
+      closeModal();
+      toast(isEdit ? "Atualizado ✓" : "Salvo ✓ Entra todo mês como pendente.");
+      return loadData();
+    }).catch(function(e){
+      btn.disabled = false; btn.textContent = "Salvar";
+      errBox.textContent = e.message; errBox.classList.remove("hidden");
+    });
+  });
+  setTimeout(function(){ modal.querySelector("#f-desc").focus(); }, 50);
+}
+
+function openPartialForm(item){
+  var modal = openModal(
+    "<h2>Pagamento parcial</h2>" +
+    '<p class="modal-sub">' + esc(item.description) + " · total " +
+      money(item.amountCents) + "</p>" +
+    '<div class="form-error hidden" id="f-error"></div>' +
+    '<div class="field"><label for="f-paid">Valor já ' +
+      (item.type === "income" ? "recebido" : "pago") + ' (R$)</label>' +
+      '<input id="f-paid" class="amount-input" inputmode="decimal" placeholder="0,00" value="' +
+      esc(item.status === "partial" ? moneyInputValue(item.paidCents) : "") + '">' +
+      '<div class="hint" id="f-hint"></div></div>' +
+    '<div class="modal-actions">' +
+      '<button class="btn-cancel" id="f-cancel">Cancelar</button>' +
+      '<button class="btn-save" id="f-save">Salvar parcial</button>' +
+    "</div>"
+  );
+  var input = modal.querySelector("#f-paid");
+  var hint = modal.querySelector("#f-hint");
+  function updateHint(){
+    var paid = parseMoney(input.value);
+    hint.textContent = (paid != null && paid > 0 && paid < item.amountCents)
+      ? "Falta " + money(item.amountCents - paid) + "."
+      : "Informe um valor menor que " + money(item.amountCents) + ".";
+  }
+  input.addEventListener("input", updateHint); updateHint();
+  modal.querySelector("#f-cancel").addEventListener("click", closeModal);
+  modal.querySelector("#f-save").addEventListener("click", function(){
+    var paid = parseMoney(input.value);
+    var err = validatePayment("partial", paid, item.amountCents, item.type);
+    var errBox = modal.querySelector("#f-error");
+    if(err){ errBox.textContent = err; errBox.classList.remove("hidden"); return; }
+    this.disabled = true;
+    setItemPayment(item, "partial", paid).then(function(){
+      closeModal(); toast("Parcial registrado ✓"); return loadData();
+    }).catch(function(e){
+      errBox.textContent = e.message; errBox.classList.remove("hidden");
+    });
+  });
+  setTimeout(function(){ input.focus(); }, 50);
+}
+
+function openConfirm(title, text, confirmLabel, onConfirm){
+  var modal = openModal(
+    "<h2>" + esc(title) + "</h2>" +
+    '<p class="modal-sub">' + esc(text) + "</p>" +
+    '<div class="modal-actions">' +
+      '<button class="btn-cancel" id="f-cancel">Cancelar</button>' +
+      '<button class="btn-danger" id="f-confirm">' + esc(confirmLabel) + "</button>" +
+    "</div>"
+  );
+  modal.querySelector("#f-cancel").addEventListener("click", closeModal);
+  modal.querySelector("#f-confirm").addEventListener("click", function(){
+    this.disabled = true;
+    onConfirm();
+  });
+}
+
+function onItemAction(act, key){
+  var item = findItem(key);
+  if(!item) return;
+  if(act === "pay" || act === "unpay"){
+    var status = act === "pay" ? "paid" : "pending";
+    setItemPayment(item, status, null).then(function(){
+      toast(status === "paid"
+        ? (item.type === "income" ? "Marcado como recebido ✓" : "Marcado como pago ✓")
+        : "Voltou para pendente");
+      return loadData();
+    }).catch(function(e){ toast(e.message); });
+  }
+  else if(act === "partial"){ openPartialForm(item); }
+  else if(act === "edit"){
+    if(item.kind === "single") openTransactionForm(item.type, item);
+    else openRecurringForm(item);
+  }
+  else if(act === "delete"){
+    var isRec = item.kind !== "single";
+    openConfirm("Excluir?",
+      isRec
+        ? '"' + item.description + '" é ' +
+          (item.kind === "fixed" ? "uma despesa fixa" : "um parcelamento") +
+          ": excluir apaga de todos os meses."
+        : '"' + item.description + '" (' + money(item.amountCents) +
+          ") será excluído.",
+      "Excluir",
+      function(){
+        var p = isRec
+          ? tombstone("recurring_expenses", item.recurring)
+          : tombstone("transactions", item.tx);
+        p.then(function(){
+          closeModal(); toast("Excluído"); return loadData();
+        }).catch(function(e){ closeModal(); toast(e.message); });
+      });
+  }
+}
+
+/* ---------------- telas / início ---------------- */
+function showLogin(){
+  $("#app-screen").classList.add("hidden");
+  $("#login-screen").classList.remove("hidden");
+}
+function showApp(){
+  $("#login-screen").classList.add("hidden");
+  $("#app-screen").classList.remove("hidden");
+  render();
+  loadData();
+}
+function init(){
+  state.month = currentMonth();
+  loadSession();
+
+  $("#login-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var btn = $("#login-btn");
+    var errBox = $("#login-error");
+    errBox.classList.add("hidden");
+    btn.disabled = true; btn.textContent = "Entrando…";
+    login($("#login-email").value.trim(), $("#login-password").value)
+      .then(function(){
+        btn.disabled = false; btn.textContent = "Entrar";
+        $("#login-password").value = "";
+        showApp();
+      })
+      .catch(function(err){
+        btn.disabled = false; btn.textContent = "Entrar";
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      });
+  });
+  $("#btn-logout").addEventListener("click", logout);
+  $("#btn-refresh").addEventListener("click", loadData);
+  $("#btn-prev-month").addEventListener("click", function(){
+    state.month = addMonths(state.month, -1); render();
+  });
+  $("#btn-next-month").addEventListener("click", function(){
+    state.month = addMonths(state.month, 1); render();
+  });
+  $("#btn-today").addEventListener("click", function(){
+    state.month = currentMonth(); render();
+  });
+  $("#btn-add-expense").addEventListener("click", function(){
+    openTransactionForm("expense", null);
+  });
+  $("#btn-add-income").addEventListener("click", function(){
+    openTransactionForm("income", null);
+  });
+  $("#btn-add-recurring").addEventListener("click", function(){
+    openRecurringForm(null);
+  });
+  $("#search").addEventListener("input", function(){
+    state.search = this.value.trim(); render();
+  });
+  document.querySelectorAll(".chip[data-filter]").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      document.querySelectorAll(".chip[data-filter]").forEach(function(c){
+        c.classList.remove("active");
+      });
+      chip.classList.add("active");
+      state.filter = chip.getAttribute("data-filter");
+      render();
+    });
+  });
+
+  if(state.session){
+    ensureFreshSession().then(showApp, function(){
+      saveSession(null); showLogin();
+    });
+  } else {
+    showLogin();
+  }
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
