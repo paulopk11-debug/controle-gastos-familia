@@ -45,6 +45,8 @@
   .field input:focus,.field select:focus,.field textarea:focus{
     outline:none; border-color:var(--green); box-shadow:0 0 0 3px var(--green-soft);
   }
+  .field select{min-height:52px; appearance:auto; -webkit-appearance:menulist}
+  .field .cat-new{margin-top:8px}
   .btn-primary{
     width:100%; padding:15px; border:none; border-radius:12px; background:var(--green);
     color:#fff; font-size:17px; font-weight:700;
@@ -376,8 +378,8 @@ var state = {
 };
 
 var DEFAULT_CATEGORIES = ["Moradia","Mercado","Alimentação","Transporte","Saúde",
-  "Educação","Lazer","Compras","Assinaturas","Cartão de crédito","Transferências",
-  "Salário","Outras receitas","Outros"];
+  "Educação","Lazer","Igreja","Compras","Contas","Assinaturas","Cartão de crédito",
+  "Transferências","Salário","Outras receitas","Outros"];
 
 /* ---------------- utilidades ---------------- */
 function $(sel){ return document.querySelector(sel); }
@@ -1146,11 +1148,37 @@ function validatePayment(status, paidCents, amountCents, type){
     return "O valor parcial precisa ser menor que o total. Se já pagou tudo, escolha Pago.";
   return null;
 }
-function categoriesDatalist(){
-  return '<datalist id="cat-list">' +
-    knownCategories().map(function(c){
-      return '<option value="' + esc(c) + '">';
-    }).join("") + "</datalist>";
+function categoryFieldHtml(current){
+  // Select nativo de verdade: no celular abre a lista de categorias ao tocar.
+  // (Antes era input + datalist, que no Android nao mostra seta nem lista.)
+  var cats = knownCategories();
+  if(current && cats.indexOf(current) < 0) cats.push(current);
+  cats.sort(function(a,b){ return a.localeCompare(b,"pt-BR"); });
+  return '<div class="field"><label for="f-cat">Categoria</label>' +
+    '<select id="f-cat">' +
+    cats.map(function(c){
+      return '<option value="' + esc(c) + '"' +
+        (c === current ? " selected" : "") + ">" + esc(c) + "</option>";
+    }).join("") +
+    '<option value="__nova__">+ Nova categoria (digitar)</option>' +
+    "</select>" +
+    '<input id="f-cat-new" class="cat-new hidden" placeholder="Nome da nova categoria">' +
+    "</div>";
+}
+function wireCategoryField(modal){
+  var sel = modal.querySelector("#f-cat");
+  var input = modal.querySelector("#f-cat-new");
+  sel.addEventListener("change", function(){
+    var isNew = sel.value === "__nova__";
+    input.classList.toggle("hidden", !isNew);
+    if(isNew) input.focus();
+  });
+}
+function readCategory(modal){
+  var sel = modal.querySelector("#f-cat");
+  if(sel.value === "__nova__")
+    return modal.querySelector("#f-cat-new").value.trim() || "Outros";
+  return sel.value.trim() || "Outros";
 }
 
 function openTransactionForm(type, item){
@@ -1170,10 +1198,8 @@ function openTransactionForm(type, item){
       '<input id="f-amount" class="amount-input" inputmode="decimal" placeholder="0,00" value="' +
       esc(isEdit ? moneyInputValue(tx.amount_cents) : "") + '"></div>' +
     '<div class="row2">' +
-      '<div class="field"><label for="f-cat">Categoria</label>' +
-        '<input id="f-cat" list="cat-list" value="' +
-        esc(isEdit ? tx.category : (type === "income" ? "Outras receitas" : "Outros")) +
-        '">' + categoriesDatalist() + "</div>" +
+      categoryFieldHtml(isEdit ? tx.category
+        : (type === "income" ? "Outras receitas" : "Outros")) +
       '<div class="field"><label for="f-date">Data</label>' +
         '<input id="f-date" type="date" value="' +
         esc(isEdit ? tx.date : (monthOf(todayStr()) === state.month
@@ -1187,6 +1213,7 @@ function openTransactionForm(type, item){
       '<button class="btn-save" id="f-save">Salvar</button>' +
     "</div>"
   );
+  wireCategoryField(modal);
   var amountInput = modal.querySelector("#f-amount");
   var statusCtl = wireStatusSeg(modal, isEdit ? item.status : "paid",
     isEdit && item.status === "partial" ? item.paidCents : null,
@@ -1198,7 +1225,7 @@ function openTransactionForm(type, item){
     var errBox = modal.querySelector("#f-error");
     var desc = modal.querySelector("#f-desc").value.trim();
     var amount = parseMoney(amountInput.value);
-    var cat = modal.querySelector("#f-cat").value.trim() || "Outros";
+    var cat = readCategory(modal);
     var date = modal.querySelector("#f-date").value;
     var note = modal.querySelector("#f-note").value.trim();
     var status = statusCtl.getStatus();
@@ -1266,9 +1293,7 @@ function openRecurringForm(item){
       '<div class="hint" id="f-inst-preview"></div>' +
     "</div>" +
     '<div class="row2">' +
-      '<div class="field"><label for="f-cat">Categoria</label>' +
-        '<input id="f-cat" list="cat-list" value="' +
-        esc(isEdit ? rec.category : "Moradia") + '">' + categoriesDatalist() + "</div>" +
+      categoryFieldHtml(isEdit ? rec.category : "Moradia") +
       '<div class="field"><label for="f-day">Dia do vencimento</label>' +
         '<input id="f-day" type="number" min="1" max="31" inputmode="numeric" value="' +
         esc(isEdit ? rec.day_of_month : 10) + '"></div>' +
@@ -1292,6 +1317,7 @@ function openRecurringForm(item){
     "</div>"
   );
 
+  wireCategoryField(modal);
   var instMode = "total";
   function paintKind(){
     modal.querySelectorAll("#f-kind-seg button").forEach(function(b){
@@ -1353,7 +1379,7 @@ function openRecurringForm(item){
     var btn = this;
     var errBox = modal.querySelector("#f-error");
     var desc = modal.querySelector("#f-desc").value.trim();
-    var cat = modal.querySelector("#f-cat").value.trim() || "Outros";
+    var cat = readCategory(modal);
     var day = parseInt(modal.querySelector("#f-day").value, 10);
     var start = modal.querySelector("#f-start").value;
     var end = modal.querySelector("#f-end").value || null;
