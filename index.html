@@ -167,6 +167,15 @@
     padding:14px; margin-bottom:12px; box-shadow:0 1px 4px rgba(22,33,26,.05); min-width:0;
   }
   .card.balance{background:linear-gradient(135deg,var(--green-dark),var(--green)); border:none; color:#fff; padding:18px 16px 16px}
+  .card.balance.negative{background:linear-gradient(135deg,#7c2d12,var(--orange))}
+  .balance-head{display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0}
+  .balance-badge{
+    flex:none; display:inline-flex; align-items:center; gap:5px;
+    padding:5px 11px; border-radius:999px; font-size:13px; font-weight:800;
+    line-height:1.2; white-space:nowrap;
+  }
+  .balance-badge.positive{background:var(--green-soft); color:var(--green-dark)}
+  .balance-badge.negative{background:#fed7aa; color:#7c2d12}
   .card .label{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; opacity:.85; overflow-wrap:break-word}
   .card.balance .value{font-size:clamp(28px,8.4vw,40px); font-weight:800; line-height:1.1; letter-spacing:-.01em; min-width:0; max-width:100%}
   .balance-subs{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-top:14px}
@@ -498,8 +507,11 @@
       a marcação de pago fica guardada só neste aparelho por enquanto.
     </div>
 
-    <section class="card balance">
-      <div class="label">Saldo do mês</div>
+    <section class="card balance" id="balance-card">
+      <div class="balance-head">
+        <div class="label">Saldo do mês</div>
+        <span class="balance-badge positive" id="balance-badge">▲ Positivo</span>
+      </div>
       <div class="value" id="sum-balance" data-fit-min="20">R$ 0,00</div>
       <div class="balance-subs">
         <div class="balance-sub">
@@ -622,6 +634,12 @@ function esc(s){
 }
 var fmtBRL = new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
 function money(cents){ return fmtBRL.format((cents||0)/100); }
+function signedMoney(cents){
+  cents = cents || 0;
+  if(cents > 0) return "+ " + money(cents);
+  if(cents < 0) return "- " + money(-cents);
+  return money(0);
+}
 function parseMoney(str){
   if(str == null) return null;
   var s = String(str).trim().replace(/[R$\s]/g,"");
@@ -1461,7 +1479,13 @@ function render(){
 
   var items = monthItems(state.month);
   var totals = monthTotals(items);
-  $("#sum-balance").textContent = money(totals.balance);
+  $("#sum-balance").textContent = signedMoney(totals.balance);
+  var balanceNegative = totals.balance < 0;
+  $("#balance-card").classList.toggle("negative", balanceNegative);
+  var balanceBadge = $("#balance-badge");
+  balanceBadge.textContent = balanceNegative ? "▼ Negativo" : "▲ Positivo";
+  balanceBadge.classList.toggle("negative", balanceNegative);
+  balanceBadge.classList.toggle("positive", !balanceNegative);
   $("#sum-income").textContent = money(totals.income);
   $("#sum-expense").textContent = money(totals.expense);
   $("#sum-pending-out").textContent = money(totals.pendingOut);
