@@ -20,7 +20,7 @@
     --font-values:"Barlow Semi Condensed","Barlow",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;overflow-x:clip}
+  html,body{margin:0;padding:0;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
   body{font-family:var(--font); background:var(--bg); color:var(--ink); font-size:16px; line-height:1.4}
   button{font:inherit; cursor:pointer}
   input,select,textarea{font:inherit}
@@ -113,19 +113,21 @@
   }
   .card.balance{background:linear-gradient(135deg,var(--green-dark),var(--green)); border:none; color:#fff; padding:18px 16px 16px}
   .card .label{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; opacity:.85; overflow-wrap:break-word}
-  .card.balance .value{font-size:clamp(28px,8.4vw,40px); font-weight:800; line-height:1.1; letter-spacing:-.01em}
+  .card.balance .value{font-size:clamp(28px,8.4vw,40px); font-weight:800; line-height:1.1; letter-spacing:-.01em; min-width:0; max-width:100%}
   .balance-subs{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-top:14px}
-  .balance-sub{background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); border-radius:12px; padding:10px; min-width:0; overflow:hidden}
-  .balance-sub .value{font-size:clamp(14.5px,4.5vw,20px); font-weight:800; line-height:1.15; letter-spacing:-.02em}
+  .balance-subs.balance-subs-stacked{grid-template-columns:minmax(0,1fr)}
+  .balance-sub{background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); border-radius:12px; padding:10px 9px; min-width:0; overflow:hidden}
+  .balance-sub .value{font-size:clamp(15px,4.6vw,19px); font-weight:800; line-height:1.15; letter-spacing:-.02em; min-width:0; max-width:100%; white-space:nowrap}
   .value.income{color:var(--green)} .value.expense{color:var(--orange)}
   .balance-sub .value.income,.balance-sub .value.expense{color:#fff}
 
   .payments h2{margin:0 0 2px; font-size:17px; color:var(--ink); overflow-wrap:break-word}
   .payments .pay-open{font-size:13.5px; color:var(--muted); margin-bottom:12px}
   .pay-blocks{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px}
-  .pay-block{background:var(--peach); border:1px solid #fed7aa; border-radius:12px; padding:10px; min-width:0; overflow:hidden}
+  .pay-blocks.pay-blocks-stacked{grid-template-columns:minmax(0,1fr)}
+  .pay-block{background:var(--peach); border:1px solid #fed7aa; border-radius:12px; padding:10px 9px; min-width:0; overflow:hidden}
   .pay-block .label{color:var(--muted)}
-  .pay-value{font-size:clamp(14.5px,4.5vw,20px); font-weight:800; line-height:1.15; letter-spacing:-.02em}
+  .pay-value{font-size:clamp(15px,4.6vw,19px); font-weight:800; line-height:1.15; letter-spacing:-.02em; min-width:0; max-width:100%; white-space:nowrap}
   .pay-value.pending-out{color:var(--amber)} .pay-value.pending-in{color:var(--blue)}
   .pay-bar{display:flex; height:12px; border-radius:999px; overflow:hidden; background:var(--bg); border:1px solid var(--line); margin-top:14px}
   .pay-bar .seg-paid{background:var(--green)} .pay-bar .seg-pending{background:#f59e0b} .pay-bar .seg-partial{background:var(--blue)}
@@ -145,6 +147,8 @@
   }
   .goal-empty{color:var(--muted); font-size:14.5px; margin-top:8px; overflow-wrap:break-word}
   .goal-main{display:flex; align-items:center; gap:16px; margin-top:12px; flex-wrap:wrap}
+  .goal-main.goal-stacked{flex-direction:column; align-items:flex-start}
+  .goal-main.goal-stacked .goal-info{flex:none; width:100%}
   .goal-ring{position:relative; width:92px; height:92px; flex:none}
   .goal-ring svg{width:92px; height:92px; transform:rotate(-90deg)}
   .goal-ring .ring-bg{fill:none; stroke:var(--bg); stroke-width:10}
@@ -157,19 +161,21 @@
     font-size:21px; font-weight:800; color:var(--ink);
   }
   .goal-info{flex:1 1 160px; min-width:0}
-  .goal-spent{font-size:15px; color:var(--muted); overflow-wrap:break-word}
-  .goal-spent b{color:var(--ink)}
-  .goal-left{font-family:var(--font-values); font-variant-numeric:tabular-nums;
-    font-size:clamp(20px,5.6vw,26px); font-weight:800; line-height:1.15; margin-top:4px; letter-spacing:-.01em}
+  .goal-spent{font-size:15px; color:var(--muted); overflow-wrap:break-word; min-width:0}
+  .goal-spent b{color:var(--ink); white-space:nowrap}
+  .goal-left{font-family:var(--font-values); font-variant-numeric:tabular-nums; white-space:nowrap;
+    font-size:clamp(20px,5.6vw,26px); font-weight:800; line-height:1.15; margin-top:4px; letter-spacing:-.01em; min-width:0; max-width:100%}
   .goal-left.ok{color:var(--green)} .goal-left.warn{color:var(--amber)} .goal-left.over{color:var(--orange)}
   .goal-left-label{font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--muted)}
   .goal-sync-note{font-size:12.5px; color:var(--muted); margin-top:10px; overflow-wrap:break-word}
   .cat-empty{color:var(--muted); font-size:14.5px; margin-top:8px}
   .cat-row{margin-top:12px}
   .cat-row-top{display:flex; align-items:baseline; justify-content:space-between; gap:10px}
-  .cat-name{font-weight:700; font-size:15px; min-width:0; overflow-wrap:break-word; word-break:normal; hyphens:none}
+  .cat-values-stacked .cat-row-top{flex-direction:column; align-items:flex-start; gap:2px}
+  .cat-values-stacked .cat-value{max-width:100%}
+  .cat-name{font-weight:700; font-size:15px; flex:1 1 auto; min-width:0; overflow-wrap:break-word; word-break:normal; hyphens:none}
   .cat-value{font-family:var(--font-values); font-variant-numeric:tabular-nums; white-space:nowrap;
-    font-weight:800; font-size:clamp(15px,4.4vw,16.5px); flex:none; letter-spacing:-.01em}
+    font-weight:800; font-size:clamp(15px,4.4vw,16.5px); flex:0 1 auto; min-width:0; max-width:62%; letter-spacing:-.01em}
   .cat-pct{color:var(--muted); font-weight:700; font-size:13px}
   .cat-bar{height:10px; border-radius:999px; background:var(--bg); border:1px solid var(--line); margin-top:5px; overflow:hidden}
   .cat-bar-fill{height:100%; border-radius:999px; min-width:4px}
@@ -191,16 +197,19 @@
     font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase;
     letter-spacing:.04em; margin:18px 4px 8px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;
   }
-  .day-head .day-total{font-size:15px; text-transform:none; letter-spacing:0; color:var(--ink)}
+  .day-head>span:first-child{min-width:0; overflow-wrap:break-word}
+  .day-head .day-total{font-size:15px; text-transform:none; letter-spacing:0; color:var(--ink); min-width:0; max-width:55%}
   .item{
     background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
     padding:14px; margin-bottom:10px; box-shadow:0 1px 4px rgba(22,33,26,.05);
   }
   .item-main{display:flex; gap:12px; align-items:flex-start}
+  .amounts-stacked .item-main{flex-direction:column}
+  .amounts-stacked .item-amount{max-width:100%; text-align:left}
   .item-info{flex:1; min-width:0}
   .item-desc{font-weight:700; font-size:16.5px; overflow-wrap:break-word; word-break:normal; hyphens:none}
   .item-cat{font-size:13px; color:var(--muted); overflow-wrap:break-word; word-break:normal}
-  .item-amount{font-weight:800; font-size:clamp(16px,4.8vw,19px); text-align:right; flex:none; letter-spacing:-.01em}
+  .item-amount{font-weight:800; font-size:clamp(16px,4.8vw,19px); text-align:right; flex:0 1 auto; min-width:0; max-width:48%; letter-spacing:-.01em}
   .item-amount.expense{color:var(--orange)} .item-amount.income{color:var(--green)}
   .badges{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
   .badge{
@@ -368,15 +377,15 @@
 
     <section class="card balance">
       <div class="label">Saldo do mês</div>
-      <div class="value" id="sum-balance">R$ 0,00</div>
+      <div class="value" id="sum-balance" data-fit-min="20">R$ 0,00</div>
       <div class="balance-subs">
         <div class="balance-sub">
           <div class="label">Receitas</div>
-          <div class="value income" id="sum-income">R$ 0,00</div>
+          <div class="value income" id="sum-income" data-fit-min="13">R$ 0,00</div>
         </div>
         <div class="balance-sub">
           <div class="label">Despesas</div>
-          <div class="value expense" id="sum-expense">R$ 0,00</div>
+          <div class="value expense" id="sum-expense" data-fit-min="13">R$ 0,00</div>
         </div>
       </div>
     </section>
@@ -387,11 +396,11 @@
       <div class="pay-blocks">
         <div class="pay-block">
           <div class="label">Falta pagar</div>
-          <div class="pay-value pending-out" id="sum-pending-out">R$ 0,00</div>
+          <div class="pay-value pending-out" id="sum-pending-out" data-fit-min="13">R$ 0,00</div>
         </div>
         <div class="pay-block">
           <div class="label">Falta receber</div>
-          <div class="pay-value pending-in" id="sum-pending-in">R$ 0,00</div>
+          <div class="pay-value pending-in" id="sum-pending-in" data-fit-min="13">R$ 0,00</div>
         </div>
       </div>
       <div class="pay-bar" aria-hidden="true">
@@ -1127,9 +1136,9 @@ function renderGoalAndCategories(items, totals){
     var filled = circ * prog.ringPercent / 100;
     var leftHtml = prog.overCents > 0
       ? '<div class="goal-left-label">Passou da meta</div>' +
-        '<div class="goal-left over">' + money(prog.overCents) + "</div>"
+        '<div class="goal-left over" data-fit-min="14">' + money(prog.overCents) + "</div>"
       : '<div class="goal-left-label">Ainda falta</div>' +
-        '<div class="goal-left ' + prog.level + '">' +
+        '<div class="goal-left ' + prog.level + '" data-fit-min="14">' +
         money(prog.remainingCents) + "</div>";
     $("#goal-body").innerHTML =
       '<div class="goal-main">' +
@@ -1140,7 +1149,7 @@ function renderGoalAndCategories(items, totals){
               'stroke-dasharray="' + filled.toFixed(1) + " " + circ.toFixed(1) +
               '"></circle>' +
           "</svg>" +
-          '<div class="goal-pct">' + percentLabel(prog.percent) + "</div>" +
+          '<div class="goal-pct" data-fit-min="13">' + percentLabel(prog.percent) + "</div>" +
         "</div>" +
         '<div class="goal-info">' +
           '<div class="goal-spent">Já gastou <b>' + money(prog.spentCents) +
@@ -1163,7 +1172,7 @@ function renderGoalAndCategories(items, totals){
     return '<div class="cat-row">' +
       '<div class="cat-row-top">' +
         '<span class="cat-name">' + esc(row.category) + "</span>" +
-        '<span class="cat-value">' + money(row.amountCents) +
+        '<span class="cat-value" data-fit-min="13">' + money(row.amountCents) +
           ' <span class="cat-pct">' + percentLabel(row.percent) + "</span></span>" +
       "</div>" +
       '<div class="cat-bar"><div class="cat-bar-fill" style="width:' +
@@ -1171,6 +1180,93 @@ function renderGoalAndCategories(items, totals){
         CATEGORY_COLORS[i % CATEGORY_COLORS.length] + '"></div></div>' +
     "</div>";
   }).join("");
+}
+
+/* ---------------- ajuste automático dos valores ----------------
+   Alguns celulares renderizam a fonte bem maior que o previsto pelo CSS.
+   Por isso medimos o texto já desenhado e reduzimos a fonte até o valor
+   inteiro (com centavos) caber numa linha, sem reticências nem corte. */
+function nextFitFontSize(current, scrollWidth, clientWidth, minSize){
+  if(scrollWidth <= clientWidth + 0.5) return current;
+  var scaled = Math.floor((current * clientWidth / scrollWidth) * 2) / 2;
+  if(scaled >= current) scaled = current - 0.5;
+  return Math.max(minSize, scaled);
+}
+function fitMoneyValue(el){
+  if(!el || el.clientWidth <= 0) return true;
+  var minSize = parseFloat(el.getAttribute("data-fit-min")) || 13;
+  var size = parseFloat(window.getComputedStyle(el).fontSize) || minSize;
+  var guard = 0;
+  while(el.scrollWidth > el.clientWidth + 0.5 && size > minSize && guard < 16){
+    size = nextFitFontSize(size, el.scrollWidth, el.clientWidth, minSize);
+    el.style.fontSize = size + "px";
+    guard++;
+  }
+  return el.scrollWidth <= el.clientWidth + 0.5;
+}
+function moneyStillCut(el){
+  return !!el && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 0.5;
+}
+function refitMoneyValues(els){
+  els.forEach(function(el){ if(el) el.style.fontSize = ""; });
+  if(document.body) void document.body.offsetWidth;
+  els.forEach(fitMoneyValue);
+}
+function fitMoneyValues(){
+  var subs = document.querySelector(".balance-subs");
+  var payBlocks = document.querySelector(".pay-blocks");
+  if(subs) subs.classList.remove("balance-subs-stacked");
+  if(payBlocks) payBlocks.classList.remove("pay-blocks-stacked");
+  var els = Array.prototype.slice.call(document.querySelectorAll(
+    "#sum-balance,#sum-income,#sum-expense,#sum-pending-out,#sum-pending-in," +
+    ".goal-left,.goal-pct,.cat-value,.item-amount,.day-total"));
+  refitMoneyValues(els);
+  // Último recurso em telas muito estreitas/fontes muito grandes: se mesmo
+  // no piso um valor não couber, o bloco dele ganha a largura toda e o
+  // ajuste roda de novo. No uso normal nada empilha.
+  var income = $("#sum-income"), expense = $("#sum-expense");
+  if(subs && [income, expense].some(moneyStillCut)){
+    subs.classList.add("balance-subs-stacked");
+    refitMoneyValues([income, expense]);
+  }
+  var pendingOut = $("#sum-pending-out"), pendingIn = $("#sum-pending-in");
+  if(payBlocks && [pendingOut, pendingIn].some(moneyStillCut)){
+    payBlocks.classList.add("pay-blocks-stacked");
+    refitMoneyValues([pendingOut, pendingIn]);
+  }
+  var goalMain = document.querySelector(".goal-main");
+  var goalLeft = document.querySelector(".goal-left");
+  if(goalMain && moneyStillCut(goalLeft)){
+    goalMain.classList.add("goal-stacked");
+    refitMoneyValues([goalLeft]);
+  }
+  var catChart = $("#cat-chart");
+  var catValues = els.filter(function(el){
+    return el.classList && el.classList.contains("cat-value");
+  });
+  if(catChart && catValues.some(moneyStillCut)){
+    catChart.classList.add("cat-values-stacked");
+    refitMoneyValues(catValues);
+  }
+  var list = $("#list");
+  var itemAmounts = els.filter(function(el){
+    return el.classList && el.classList.contains("item-amount");
+  });
+  if(list && itemAmounts.some(moneyStillCut)){
+    list.classList.add("amounts-stacked");
+    refitMoneyValues(itemAmounts);
+  }
+}
+var fitMoneyQueued = false;
+function scheduleFitMoneyValues(){
+  if(fitMoneyQueued) return;
+  fitMoneyQueued = true;
+  var run = function(){
+    fitMoneyQueued = false;
+    fitMoneyValues();
+  };
+  if(window.requestAnimationFrame) window.requestAnimationFrame(run);
+  else setTimeout(run, 0);
 }
 
 /* ---------------- renderização ---------------- */
@@ -1224,7 +1320,7 @@ function itemHtml(item){
         remaining +
         (item.note ? '<div class="item-note">' + esc(item.note) + "</div>" : "") +
       "</div>" +
-      '<div class="item-amount ' + item.type + '">' +
+      '<div class="item-amount ' + item.type + '" data-fit-min="13">' +
         (item.type === "income" ? "+" : "−") + " " + money(item.amountCents) +
       "</div>" +
     "</div>" +
@@ -1233,6 +1329,7 @@ function itemHtml(item){
 }
 function render(){
   if(!state.session) return;
+  scheduleFitMoneyValues();
   $("#user-email").textContent = ((state.session.user && state.session.user.email) || "")
     .replace(/@controle-gastos\.local$/, "");
   var ml = monthLabel(state.month);
@@ -1306,7 +1403,7 @@ function render(){
     if(it.date !== lastDay){
       lastDay = it.date;
       html += '<div class="day-head"><span>' + esc(dayLabel(it.date)) +
-        '</span><span class="day-total">' + money(dayTotals[it.date]) + "</span></div>";
+        '</span><span class="day-total" data-fit-min="13">' + money(dayTotals[it.date]) + "</span></div>";
     }
     html += itemHtml(it);
   });
@@ -1896,6 +1993,12 @@ function showApp(){
 function init(){
   state.month = currentMonth();
   loadSession();
+  window.addEventListener("resize", scheduleFitMoneyValues);
+  window.addEventListener("orientationchange", scheduleFitMoneyValues);
+  if(window.visualViewport)
+    window.visualViewport.addEventListener("resize", scheduleFitMoneyValues);
+  if(document.fonts && document.fonts.ready)
+    document.fonts.ready.then(scheduleFitMoneyValues);
 
   $("#login-form").addEventListener("submit", function(e){
     e.preventDefault();
