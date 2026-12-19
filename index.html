@@ -134,6 +134,44 @@
   .pay-legend .dot.paid{background:var(--green)} .pay-legend .dot.pending{background:#f59e0b} .pay-legend .dot.partial{background:var(--blue)}
   .pay-percent{font-weight:700; color:var(--ink)}
 
+  .goal-head,.cat-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+  .goal h2,.categories h2{margin:0; font-size:17px; color:var(--ink); overflow-wrap:break-word}
+  .btn-small{
+    background:#fff; color:var(--green-dark); border:1.5px solid var(--green);
+    border-radius:999px; padding:9px 14px; font-size:13.5px; font-weight:700;
+    min-height:44px; white-space:nowrap; flex:none;
+  }
+  .goal-empty{color:var(--muted); font-size:14.5px; margin-top:8px; overflow-wrap:break-word}
+  .goal-main{display:flex; align-items:center; gap:16px; margin-top:12px; flex-wrap:wrap}
+  .goal-ring{position:relative; width:92px; height:92px; flex:none}
+  .goal-ring svg{width:92px; height:92px; transform:rotate(-90deg)}
+  .goal-ring .ring-bg{fill:none; stroke:var(--bg); stroke-width:10}
+  .goal-ring .ring-fg{fill:none; stroke:var(--green); stroke-width:10; stroke-linecap:round}
+  .goal-ring.warn .ring-fg{stroke:#f59e0b}
+  .goal-ring.over .ring-fg{stroke:var(--orange)}
+  .goal-pct{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-values); font-variant-numeric:tabular-nums; white-space:nowrap;
+    font-size:21px; font-weight:800; color:var(--ink);
+  }
+  .goal-info{flex:1 1 160px; min-width:0}
+  .goal-spent{font-size:15px; color:var(--muted); overflow-wrap:break-word}
+  .goal-spent b{color:var(--ink)}
+  .goal-left{font-family:var(--font-values); font-variant-numeric:tabular-nums;
+    font-size:clamp(21px,6vw,27px); font-weight:800; line-height:1.15; margin-top:4px}
+  .goal-left.ok{color:var(--green)} .goal-left.warn{color:var(--amber)} .goal-left.over{color:var(--orange)}
+  .goal-left-label{font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--muted)}
+  .goal-sync-note{font-size:12.5px; color:var(--muted); margin-top:10px; overflow-wrap:break-word}
+  .cat-empty{color:var(--muted); font-size:14.5px; margin-top:8px}
+  .cat-row{margin-top:12px}
+  .cat-row-top{display:flex; align-items:baseline; justify-content:space-between; gap:10px}
+  .cat-name{font-weight:700; font-size:15px; min-width:0; overflow-wrap:break-word; word-break:normal; hyphens:none}
+  .cat-value{font-family:var(--font-values); font-variant-numeric:tabular-nums; white-space:nowrap;
+    font-weight:800; font-size:16.5px; flex:none}
+  .cat-pct{color:var(--muted); font-weight:700; font-size:13px}
+  .cat-bar{height:10px; border-radius:999px; background:var(--bg); border:1px solid var(--line); margin-top:5px; overflow:hidden}
+  .cat-bar-fill{height:100%; border-radius:999px; min-width:4px}
+
   .toolbar{display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap}
   .toolbar input[type="search"]{
     flex:1 1 100%; padding:12px 14px; border:1.5px solid var(--line);
@@ -367,6 +405,23 @@
       </div>
     </section>
 
+    <section class="card goal">
+      <div class="goal-head">
+        <h2>Meta mensal</h2>
+        <button class="btn-small" id="btn-goal">Definir meta</button>
+      </div>
+      <div id="goal-body"></div>
+      <div class="goal-sync-note hidden" id="goal-sync-note">
+        Meta guardada só neste aparelho por enquanto — ela passa a valer
+        para a família toda quando a sincronização for ativada.
+      </div>
+    </section>
+
+    <section class="card categories">
+      <div class="cat-head"><h2>Despesas por categoria</h2></div>
+      <div id="cat-chart"></div>
+    </section>
+
     <div class="toolbar">
       <input type="search" id="search" placeholder="Buscar lançamento…">
       <div class="chips">
@@ -403,6 +458,8 @@ var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zMvi-nlFvwJuOy0Df87q0Q_yGfb4vY_";
 
 var SESSION_KEY = "cg-familia-session";
 var OVERLAY_KEY = "cg-familia-pagamento-local";
+var BUDGET_KEY = "cg-familia-meta-local";
+var BUDGET_SETTING = "monthly_budget_cents";
 
 var state = {
   session: null,          // {access_token, refresh_token, expires_at, user:{id,email}}
@@ -413,7 +470,9 @@ var state = {
   month: null,             // "YYYY-MM" exibido
   filter: "all",
   search: "",
-  loading: false
+  loading: false,
+  budgetCents: null,      // meta mensal (null = sem meta)
+  budgetSync: true        // false quando a tabela app_settings ainda não existe
 };
 
 var DEFAULT_CATEGORIES = ["Moradia","Mercado","Alimentação","Transporte","Saúde",
@@ -699,7 +758,8 @@ function isMissingSchema(r){
     body.indexOf("Could not find the table") >= 0 ||
     body.indexOf("payment_status") >= 0 ||
     body.indexOf("paid_amount_cents") >= 0 ||
-    body.indexOf("recurring_payments") >= 0;
+    body.indexOf("recurring_payments") >= 0 ||
+    body.indexOf("app_settings") >= 0;
 }
 function restError(r, fallback){
   var msg = r.data && (r.data.message || r.data.hint || r.data.details);
@@ -732,6 +792,7 @@ function loadData(){
     "/rest/v1/transactions?select=*&deleted=eq.false&order=date.asc");
   var recP = restRequest("GET",
     "/rest/v1/recurring_expenses?select=*&deleted=eq.false&order=description.asc");
+  var budgetP = loadBudget();
   var payP = restRequest("GET",
     "/rest/v1/recurring_payments?select=*&deleted=eq.false")
     .then(function(r){
@@ -740,7 +801,7 @@ function loadData(){
       return {missing: false, rows: r.data || []};
     }, function(){ return {missing: true, rows: []}; });
 
-  return Promise.all([txP, recP, payP]).then(function(results){
+  return Promise.all([txP, recP, payP, budgetP]).then(function(results){
     var txR = results[0], recR = results[1], payR = results[2];
     if(txR.status >= 400) throw restError(txR, "Não consegui carregar os lançamentos.");
     if(recR.status >= 400) throw restError(recR, "Não consegui carregar as fixas.");
@@ -945,6 +1006,171 @@ function setItemPayment(item, status, paidCents){
   return saveRecurringPayment(item.id, state.month, status, paidCents);
 }
 
+/* ---------------- meta mensal e gráfico por categoria ---------------- */
+function categoryTotals(items){
+  var byCat = {}, total = 0;
+  (items || []).forEach(function(it){
+    if(it.type !== "expense") return;
+    var cat = it.category || "Outros";
+    byCat[cat] = (byCat[cat] || 0) + it.amountCents;
+    total += it.amountCents;
+  });
+  var rows = Object.keys(byCat).map(function(cat){
+    return {category: cat, amountCents: byCat[cat],
+      percent: total > 0 ? byCat[cat] / total * 100 : 0};
+  });
+  rows.sort(function(a,b){
+    if(b.amountCents !== a.amountCents) return b.amountCents - a.amountCents;
+    return a.category.localeCompare(b.category, "pt-BR");
+  });
+  return {totalCents: total, rows: rows};
+}
+function budgetProgress(spentCents, budgetCents){
+  if(!budgetCents || budgetCents <= 0) return null;
+  var percent = spentCents / budgetCents * 100;
+  return {
+    spentCents: spentCents,
+    budgetCents: budgetCents,
+    percent: percent,
+    ringPercent: Math.min(percent, 100),
+    remainingCents: budgetCents - spentCents,
+    overCents: Math.max(spentCents - budgetCents, 0),
+    level: percent > 100 ? "over" : percent >= 80 ? "warn" : "ok"
+  };
+}
+function percentLabel(p){
+  var v = (p > 0 && p < 10) ? p.toFixed(1) : String(Math.round(p));
+  return v.replace(".", ",") + "%";
+}
+function localBudget(){
+  try{
+    var v = JSON.parse(localStorage.getItem(BUDGET_KEY));
+    return (typeof v === "number" && v > 0) ? v : null;
+  }catch(e){ return null; }
+}
+function saveLocalBudget(cents){
+  if(cents) localStorage.setItem(BUDGET_KEY, JSON.stringify(cents));
+  else localStorage.removeItem(BUDGET_KEY);
+}
+function loadBudget(){
+  // Nunca rejeita: sem a tabela app_settings, a meta fica só neste aparelho.
+  return restRequest("GET",
+    "/rest/v1/app_settings?select=value_cents&key=eq." + BUDGET_SETTING)
+  .then(function(r){
+    if(isMissingSchema(r)){
+      state.budgetSync = false;
+      state.budgetCents = localBudget();
+      return;
+    }
+    if(r.status >= 400) throw restError(r);
+    state.budgetSync = true;
+    var rows = r.data || [];
+    if(rows.length && rows[0].value_cents != null){
+      state.budgetCents = rows[0].value_cents;
+      saveLocalBudget(null);
+      return;
+    }
+    if(rows.length){ // meta removida na nuvem
+      state.budgetCents = null;
+      saveLocalBudget(null);
+      return;
+    }
+    // Sem linha na nuvem: se havia meta guardada neste aparelho (de antes
+    // da tabela existir), sobe para a nuvem para valer para a família toda.
+    var local = localBudget();
+    state.budgetCents = local;
+    if(local) return saveBudgetToCloud(local).then(function(ok){
+      if(ok) saveLocalBudget(null);
+    });
+  }).catch(function(){
+    state.budgetSync = false;
+    state.budgetCents = localBudget();
+  });
+}
+function saveBudgetToCloud(cents){
+  return restRequest("POST",
+    "/rest/v1/app_settings?on_conflict=user_id,key",
+    {user_id: userId(), key: BUDGET_SETTING, value_cents: cents,
+     updated_at: new Date().toISOString()},
+    "resolution=merge-duplicates,return=representation")
+  .then(function(r){
+    if(r.status < 400){ state.budgetSync = true; return true; }
+    state.budgetSync = false;
+    return false;
+  }, function(){ state.budgetSync = false; return false; });
+}
+function saveBudget(cents){
+  state.budgetCents = cents;
+  render();
+  return saveBudgetToCloud(cents).then(function(ok){
+    if(ok) saveLocalBudget(null);
+    else saveLocalBudget(cents);
+    render();
+    return ok;
+  });
+}
+var CATEGORY_COLORS = ["#166534","#c2410c","#1d4ed8","#b45309","#0f766e",
+  "#65a30d","#0369a1","#a16207","#15803d","#9a3412"];
+function renderGoalAndCategories(items, totals){
+  // Meta mensal
+  var prog = budgetProgress(totals.expense, state.budgetCents);
+  $("#btn-goal").textContent = prog ? "Alterar meta" : "Definir meta";
+  $("#goal-sync-note").classList.toggle("hidden", state.budgetSync);
+  if(!prog){
+    $("#goal-body").innerHTML =
+      '<div class="goal-empty">Defina quanto a família quer gastar no mês ' +
+      "e acompanhe aqui quanto já foi e quanto ainda falta.</div>";
+  } else {
+    var circ = 2 * Math.PI * 34;
+    var filled = circ * prog.ringPercent / 100;
+    var leftHtml = prog.overCents > 0
+      ? '<div class="goal-left-label">Passou da meta</div>' +
+        '<div class="goal-left over">' + money(prog.overCents) + "</div>"
+      : '<div class="goal-left-label">Ainda falta</div>' +
+        '<div class="goal-left ' + prog.level + '">' +
+        money(prog.remainingCents) + "</div>";
+    $("#goal-body").innerHTML =
+      '<div class="goal-main">' +
+        '<div class="goal-ring ' + prog.level + '">' +
+          '<svg viewBox="0 0 92 92" aria-hidden="true">' +
+            '<circle class="ring-bg" cx="46" cy="46" r="34"></circle>' +
+            '<circle class="ring-fg" cx="46" cy="46" r="34" ' +
+              'stroke-dasharray="' + filled.toFixed(1) + " " + circ.toFixed(1) +
+              '"></circle>' +
+          "</svg>" +
+          '<div class="goal-pct">' + percentLabel(prog.percent) + "</div>" +
+        "</div>" +
+        '<div class="goal-info">' +
+          '<div class="goal-spent">Já gastou <b>' + money(prog.spentCents) +
+            "</b> de <b>" + money(prog.budgetCents) + "</b> neste mês.</div>" +
+          leftHtml +
+        "</div>" +
+      "</div>";
+  }
+
+  // Gráfico de despesas por categoria (mês inteiro, sem o filtro da lista)
+  var chart = categoryTotals(items);
+  if(chart.rows.length === 0){
+    $("#cat-chart").innerHTML =
+      '<div class="cat-empty">Nenhuma despesa neste mês ainda.</div>';
+    return;
+  }
+  var max = chart.rows[0].amountCents;
+  $("#cat-chart").innerHTML = chart.rows.map(function(row, i){
+    var width = max > 0 ? Math.max(row.amountCents / max * 100, 2) : 0;
+    return '<div class="cat-row">' +
+      '<div class="cat-row-top">' +
+        '<span class="cat-name">' + esc(row.category) + "</span>" +
+        '<span class="cat-value">' + money(row.amountCents) +
+          ' <span class="cat-pct">' + percentLabel(row.percent) + "</span></span>" +
+      "</div>" +
+      '<div class="cat-bar"><div class="cat-bar-fill" style="width:' +
+        width.toFixed(1) + "%;background:" +
+        CATEGORY_COLORS[i % CATEGORY_COLORS.length] + '"></div></div>' +
+    "</div>";
+  }).join("");
+}
+
 /* ---------------- renderização ---------------- */
 function statusBadge(item){
   if(item.status === "paid")
@@ -1038,6 +1264,8 @@ function render(){
   $("#pay-seg-pending").style.width = pct(pendingPart) + "%";
   $("#pay-percent").textContent =
     Math.round(pct(paidPart)) + "% das despesas pago";
+
+  renderGoalAndCategories(items, totals);
 
   var visible = items.filter(function(it){
     if(state.filter === "pending" && it.status === "paid") return false;
@@ -1241,6 +1469,55 @@ function readCategory(modal){
   if(sel.value === "__nova__")
     return modal.querySelector("#f-cat-new").value.trim() || "Outros";
   return sel.value.trim() || "Outros";
+}
+
+function openBudgetForm(){
+  var has = !!state.budgetCents;
+  var modal = openModal(
+    "<h2>Meta mensal</h2>" +
+    '<p class="modal-sub">Quanto a família quer gastar no mês. ' +
+      "Vale para todos os meses e para todo mundo que usa o site.</p>" +
+    '<div class="form-error hidden" id="f-error"></div>' +
+    '<div class="field"><label for="f-budget">Meta por mês (R$)</label>' +
+      '<input id="f-budget" class="amount-input" inputmode="decimal" ' +
+        'placeholder="0,00" value="' +
+        esc(has ? moneyInputValue(state.budgetCents) : "") + '"></div>' +
+    '<div class="modal-actions">' +
+      '<button class="btn-cancel" id="f-cancel">Cancelar</button>' +
+      '<button class="btn-save" id="f-save">Salvar meta</button>' +
+    "</div>" +
+    (has
+      ? '<div class="modal-actions">' +
+          '<button class="btn-danger" id="f-remove">Remover meta</button>' +
+        "</div>"
+      : "")
+  );
+  modal.querySelector("#f-cancel").addEventListener("click", closeModal);
+  modal.querySelector("#f-save").addEventListener("click", function(){
+    var btn = this;
+    var errBox = modal.querySelector("#f-error");
+    var cents = parseMoney(modal.querySelector("#f-budget").value);
+    if(!cents || cents <= 0){
+      errBox.textContent = "Informe um valor de meta maior que zero.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+    btn.disabled = true; btn.textContent = "Salvando…";
+    saveBudget(cents).then(function(ok){
+      closeModal();
+      toast(ok ? "Meta salva ✓ Vale para a família toda."
+               : "Meta salva neste aparelho por enquanto.");
+    });
+  });
+  var removeBtn = modal.querySelector("#f-remove");
+  if(removeBtn) removeBtn.addEventListener("click", function(){
+    this.disabled = true;
+    saveBudget(null).then(function(){
+      closeModal();
+      toast("Meta removida.");
+    });
+  });
+  setTimeout(function(){ modal.querySelector("#f-budget").focus(); }, 50);
 }
 
 function openTransactionForm(type, item){
@@ -1685,6 +1962,7 @@ function init(){
   $("#btn-logout").addEventListener("click", logout);
   $("#btn-change-password").addEventListener("click", openChangePasswordForm);
   $("#btn-refresh").addEventListener("click", loadData);
+  $("#btn-goal").addEventListener("click", openBudgetForm);
   $("#btn-prev-month").addEventListener("click", function(){
     state.month = addMonths(state.month, -1); render();
   });
