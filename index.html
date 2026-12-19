@@ -96,13 +96,13 @@
     border-radius:999px; min-width:44px; height:44px; font-size:20px; font-weight:700; flex:none;
   }
   .month-nav .month-name{
-    flex:1; min-width:0; text-align:center; font-size:clamp(15.5px,4.8vw,18px);
-    font-weight:700; text-transform:capitalize; line-height:1.2; color:var(--ink);
+    flex:1; min-width:0; text-align:center; font-size:clamp(14.5px,4.4vw,18px);
+    font-weight:700; line-height:1.2; color:var(--ink);
     overflow-wrap:break-word; word-break:normal;
   }
-  .month-nav .btn-today{font-size:13.5px; padding:0 14px; min-width:0; background:var(--green); border-color:var(--green); color:#fff}
+  .month-nav .btn-today{font-size:13.5px; padding:0 12px; min-width:0; background:var(--green); border-color:var(--green); color:#fff}
 
-  main{max-width:720px; margin:0 auto; padding:14px 12px 120px}
+  main{max-width:720px; margin:0 auto; padding:14px 12px calc(160px + env(safe-area-inset-bottom))}
   .notice{
     background:var(--amber-soft); color:#92400e; border:1px solid #fcd34d;
     border-radius:12px; padding:10px 12px; font-size:13.5px; margin-bottom:12px;
@@ -113,23 +113,25 @@
   }
   .card.balance{background:linear-gradient(135deg,var(--green-dark),var(--green)); border:none; color:#fff; padding:18px 16px 16px}
   .card .label{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; opacity:.85; overflow-wrap:break-word}
-  .card.balance .value{font-size:clamp(30px,9vw,42px); font-weight:800; line-height:1.1}
+  .card.balance .value{font-size:clamp(28px,8.4vw,40px); font-weight:800; line-height:1.1; letter-spacing:-.01em}
   .balance-subs{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-top:14px}
-  .balance-sub{background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); border-radius:12px; padding:10px 12px; min-width:0}
-  .balance-sub .value{font-size:clamp(19px,5.8vw,25px); font-weight:800; line-height:1.15}
+  .balance-sub{background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); border-radius:12px; padding:10px; min-width:0; overflow:hidden}
+  .balance-sub .value{font-size:clamp(14.5px,4.5vw,20px); font-weight:800; line-height:1.15; letter-spacing:-.02em}
   .value.income{color:var(--green)} .value.expense{color:var(--orange)}
   .balance-sub .value.income,.balance-sub .value.expense{color:#fff}
 
-  .payments h2{margin:0 0 2px; font-size:17px; color:var(--ink); overflow-wrap:break-word; text-transform:capitalize}
+  .payments h2{margin:0 0 2px; font-size:17px; color:var(--ink); overflow-wrap:break-word}
   .payments .pay-open{font-size:13.5px; color:var(--muted); margin-bottom:12px}
   .pay-blocks{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px}
-  .pay-block{background:var(--peach); border:1px solid #fed7aa; border-radius:12px; padding:10px 12px; min-width:0}
+  .pay-block{background:var(--peach); border:1px solid #fed7aa; border-radius:12px; padding:10px; min-width:0; overflow:hidden}
   .pay-block .label{color:var(--muted)}
-  .pay-value{font-size:clamp(19px,5.8vw,25px); font-weight:800; line-height:1.15}
+  .pay-value{font-size:clamp(14.5px,4.5vw,20px); font-weight:800; line-height:1.15; letter-spacing:-.02em}
   .pay-value.pending-out{color:var(--amber)} .pay-value.pending-in{color:var(--blue)}
   .pay-bar{display:flex; height:12px; border-radius:999px; overflow:hidden; background:var(--bg); border:1px solid var(--line); margin-top:14px}
   .pay-bar .seg-paid{background:var(--green)} .pay-bar .seg-pending{background:#f59e0b} .pay-bar .seg-partial{background:var(--blue)}
-  .pay-legend{display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:8px; font-size:13px; color:var(--muted)}
+  .pay-legend{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:10px; font-size:13px; color:var(--muted)}
+  .pay-legend>span{white-space:nowrap}
+  .pay-legend .pay-percent{flex:1 1 100%}
   .pay-legend .dot{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px}
   .pay-legend .dot.paid{background:var(--green)} .pay-legend .dot.pending{background:#f59e0b} .pay-legend .dot.partial{background:var(--blue)}
   .pay-percent{font-weight:700; color:var(--ink)}
@@ -158,7 +160,7 @@
   .goal-spent{font-size:15px; color:var(--muted); overflow-wrap:break-word}
   .goal-spent b{color:var(--ink)}
   .goal-left{font-family:var(--font-values); font-variant-numeric:tabular-nums;
-    font-size:clamp(21px,6vw,27px); font-weight:800; line-height:1.15; margin-top:4px}
+    font-size:clamp(20px,5.6vw,26px); font-weight:800; line-height:1.15; margin-top:4px; letter-spacing:-.01em}
   .goal-left.ok{color:var(--green)} .goal-left.warn{color:var(--amber)} .goal-left.over{color:var(--orange)}
   .goal-left-label{font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--muted)}
   .goal-sync-note{font-size:12.5px; color:var(--muted); margin-top:10px; overflow-wrap:break-word}
@@ -167,7 +169,7 @@
   .cat-row-top{display:flex; align-items:baseline; justify-content:space-between; gap:10px}
   .cat-name{font-weight:700; font-size:15px; min-width:0; overflow-wrap:break-word; word-break:normal; hyphens:none}
   .cat-value{font-family:var(--font-values); font-variant-numeric:tabular-nums; white-space:nowrap;
-    font-weight:800; font-size:16.5px; flex:none}
+    font-weight:800; font-size:clamp(15px,4.4vw,16.5px); flex:none; letter-spacing:-.01em}
   .cat-pct{color:var(--muted); font-weight:700; font-size:13px}
   .cat-bar{height:10px; border-radius:999px; background:var(--bg); border:1px solid var(--line); margin-top:5px; overflow:hidden}
   .cat-bar-fill{height:100%; border-radius:999px; min-width:4px}
@@ -198,7 +200,7 @@
   .item-info{flex:1; min-width:0}
   .item-desc{font-weight:700; font-size:16.5px; overflow-wrap:break-word; word-break:normal; hyphens:none}
   .item-cat{font-size:13px; color:var(--muted); overflow-wrap:break-word; word-break:normal}
-  .item-amount{font-weight:800; font-size:clamp(17px,5vw,19px); text-align:right; flex:none}
+  .item-amount{font-weight:800; font-size:clamp(16px,4.8vw,19px); text-align:right; flex:none; letter-spacing:-.01em}
   .item-amount.expense{color:var(--orange)} .item-amount.income{color:var(--green)}
   .badges{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
   .badge{
@@ -1233,7 +1235,8 @@ function render(){
   if(!state.session) return;
   $("#user-email").textContent = ((state.session.user && state.session.user.email) || "")
     .replace(/@controle-gastos\.local$/, "");
-  $("#month-name").textContent = monthLabel(state.month);
+  var ml = monthLabel(state.month);
+  $("#month-name").textContent = ml.charAt(0).toUpperCase() + ml.slice(1);
   $("#sync-notice").classList.toggle("hidden", state.paymentSync);
 
   var items = monthItems(state.month);
