@@ -71,19 +71,74 @@
   .login-forgot-note{font-size:13px; color:var(--muted); text-align:center; margin:14px 0 0; overflow-wrap:anywhere}
 
   /* ---------- App ---------- */
-  header.top{max-width:720px; margin:0 auto; padding:16px 12px 4px}
-  .top-title{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
-  .top-title h1{
-    font-size:clamp(19px,5.6vw,22px); margin:0; line-height:1.2; color:var(--green-dark);
+  header.top{max-width:720px; margin:0 auto; padding:14px 12px 2px}
+  .top-bar{display:flex; align-items:center; gap:10px; min-width:0}
+  .top-bar h1{
+    flex:1 1 auto; min-width:0; margin:0; line-height:1.15; color:var(--green-dark);
+    font-size:clamp(16px,4.8vw,21px); font-weight:800; letter-spacing:-.01em;
     overflow-wrap:break-word; word-break:normal; hyphens:none;
   }
-  .user-email{font-size:13px; color:var(--muted); overflow-wrap:break-word; word-break:normal}
-  .top-actions{display:flex; gap:8px; margin-top:10px}
-  .btn-ghost{
+  .top-tools{display:flex; align-items:center; gap:8px; flex:none}
+  .icon-btn{
+    width:44px; height:44px; min-width:44px; min-height:44px; padding:0;
+    display:inline-flex; align-items:center; justify-content:center;
     background:#fff; color:var(--green-dark); border:1px solid var(--line);
-    border-radius:999px; padding:8px 2px; font-size:clamp(12.5px,3.8vw,13.5px); font-weight:600;
-    flex:1 1 0; min-width:0; min-height:44px; white-space:nowrap;
+    border-radius:50%; box-shadow:0 4px 14px rgba(22,33,26,.08);
   }
+  .icon-btn:active{background:var(--green-soft)}
+  .icon-btn:focus-visible,.menu-item:focus-visible{
+    outline:3px solid var(--green-soft); outline-offset:2px;
+  }
+  .icon-btn svg{width:22px; height:22px; display:block}
+  /* Em telas estreitas fica só o menu, para o título caber inteiro. */
+  @media (max-width:380px){ #btn-refresh{display:none} }
+  .menu-wrap{position:relative; flex:none}
+  .top-menu{
+    position:absolute; top:calc(100% + 8px); right:0; z-index:30;
+    width:min(280px,calc(100vw - 24px)); padding:8px;
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:0 18px 42px rgba(22,33,26,.20);
+    transform-origin:top right; animation:menu-in .14s ease-out;
+  }
+  @keyframes menu-in{
+    from{opacity:0; transform:translateY(-4px) scale(.98)}
+    to{opacity:1; transform:translateY(0) scale(1)}
+  }
+  .menu-user{
+    display:flex; align-items:center; gap:10px; min-width:0;
+    padding:8px 10px 12px; margin-bottom:6px; border-bottom:1px solid var(--line);
+  }
+  .menu-avatar{
+    width:40px; height:40px; flex:none; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--green-soft); color:var(--green-dark);
+  }
+  .menu-avatar svg{width:21px; height:21px; display:block}
+  .menu-user-text{min-width:0}
+  .menu-user-label{
+    display:block; font-size:11.5px; font-weight:700; line-height:1.2;
+    letter-spacing:.04em; text-transform:uppercase; color:var(--muted);
+  }
+  .menu-user-name{
+    display:block; font-size:16px; font-weight:800; line-height:1.25; color:var(--ink);
+    overflow-wrap:break-word; word-break:normal;
+  }
+  .menu-item{
+    width:100%; min-height:52px; padding:8px 10px;
+    display:flex; align-items:center; gap:12px; text-align:left;
+    background:transparent; border:none; border-radius:12px;
+    color:var(--ink); font-size:15.5px; font-weight:700;
+  }
+  .menu-item:active{background:var(--bg)}
+  .menu-item-icon{
+    width:34px; height:34px; flex:none; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--bg); color:var(--green-dark);
+  }
+  .menu-item-icon svg{width:19px; height:19px; display:block}
+  .menu-separator{height:1px; background:var(--line); margin:6px 4px}
+  .menu-item.logout{color:var(--orange)}
+  .menu-item.logout .menu-item-icon{background:var(--orange-soft); color:var(--orange)}
   .month-nav{
     position:sticky; top:10px; z-index:20;
     display:flex; align-items:center; gap:6px;
@@ -350,14 +405,82 @@
 <!-- ===================== APP ===================== -->
 <div id="app-screen" class="hidden">
   <header class="top">
-    <div class="top-title">
-      <h1>🏠 Controle de Gastos da Família</h1>
-      <div class="user-email" id="user-email"></div>
-    </div>
-    <div class="top-actions">
-      <button class="btn-ghost" id="btn-refresh" title="Atualizar">↻ Atualizar</button>
-      <button class="btn-ghost" id="btn-change-password">Trocar senha</button>
-      <button class="btn-ghost" id="btn-logout">Sair</button>
+    <div class="top-bar">
+      <h1><span aria-hidden="true">🏠</span> Controle de Gastos da Família</h1>
+      <div class="top-tools">
+        <button class="icon-btn" id="btn-refresh" type="button"
+                aria-label="Atualizar" title="Atualizar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 11A8.1 8.1 0 0 0 5.3 6.3L4 7.6"></path>
+            <path d="M4 3v5h5"></path>
+            <path d="M4 13a8.1 8.1 0 0 0 14.7 4.7L20 16.4"></path>
+            <path d="M20 21v-5h-5"></path>
+          </svg>
+        </button>
+        <div class="menu-wrap">
+          <button class="icon-btn" id="btn-menu" type="button"
+                  aria-label="Menu" aria-haspopup="menu"
+                  aria-expanded="false" aria-controls="top-menu">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="12" cy="5" r="2"></circle>
+              <circle cx="12" cy="12" r="2"></circle>
+              <circle cx="12" cy="19" r="2"></circle>
+            </svg>
+          </button>
+          <div class="top-menu hidden" id="top-menu" role="menu" aria-label="Menu da conta">
+            <div class="menu-user">
+              <span class="menu-avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="4"></circle>
+                  <path d="M4.5 20.5c1.4-3.6 4.1-5.4 7.5-5.4s6.1 1.8 7.5 5.4"></path>
+                </svg>
+              </span>
+              <span class="menu-user-text">
+                <span class="menu-user-label">Usuário</span>
+                <strong class="menu-user-name" id="user-email"></strong>
+              </span>
+            </div>
+            <button class="menu-item" id="btn-menu-refresh" type="button" role="menuitem">
+              <span class="menu-item-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 11A8.1 8.1 0 0 0 5.3 6.3L4 7.6"></path>
+                  <path d="M4 3v5h5"></path>
+                  <path d="M4 13a8.1 8.1 0 0 0 14.7 4.7L20 16.4"></path>
+                  <path d="M20 21v-5h-5"></path>
+                </svg>
+              </span>
+              <span>Atualizar</span>
+            </button>
+            <button class="menu-item" id="btn-change-password" type="button" role="menuitem">
+              <span class="menu-item-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="8" cy="15.5" r="4.5"></circle>
+                  <path d="M11.2 12.3 20 3.5"></path>
+                  <path d="M16.5 7l3 3"></path>
+                  <path d="M13.8 9.7l2.2 2.2"></path>
+                </svg>
+              </span>
+              <span>Trocar senha</span>
+            </button>
+            <div class="menu-separator" aria-hidden="true"></div>
+            <button class="menu-item logout" id="btn-logout" type="button" role="menuitem">
+              <span class="menu-item-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10"></path>
+                  <path d="M14 8l4 4-4 4"></path>
+                  <path d="M18 12H9"></path>
+                </svg>
+              </span>
+              <span>Sair</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -2065,8 +2188,39 @@ function init(){
       errBox.classList.remove("hidden");
     });
   });
-  $("#btn-logout").addEventListener("click", logout);
-  $("#btn-change-password").addEventListener("click", openChangePasswordForm);
+  var topMenu = $("#top-menu");
+  var menuButton = $("#btn-menu");
+  function setTopMenu(open){
+    topMenu.classList.toggle("hidden", !open);
+    menuButton.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  function closeTopMenu(){ setTopMenu(false); }
+  menuButton.addEventListener("click", function(e){
+    e.stopPropagation();
+    setTopMenu(topMenu.classList.contains("hidden"));
+  });
+  document.addEventListener("click", function(e){
+    if(!topMenu.classList.contains("hidden") && !e.target.closest(".menu-wrap"))
+      closeTopMenu();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && !topMenu.classList.contains("hidden")){
+      closeTopMenu();
+      menuButton.focus();
+    }
+  });
+  $("#btn-logout").addEventListener("click", function(){
+    closeTopMenu();
+    logout();
+  });
+  $("#btn-change-password").addEventListener("click", function(){
+    closeTopMenu();
+    openChangePasswordForm();
+  });
+  $("#btn-menu-refresh").addEventListener("click", function(){
+    closeTopMenu();
+    loadData();
+  });
   $("#btn-refresh").addEventListener("click", loadData);
   $("#btn-goal").addEventListener("click", openBudgetForm);
   $("#btn-prev-month").addEventListener("click", function(){
