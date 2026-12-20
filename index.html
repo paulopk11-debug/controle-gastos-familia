@@ -157,6 +157,40 @@
   }
   .month-nav .btn-today{font-size:13.5px; padding:0 12px; min-width:0; background:var(--green); border-color:var(--green); color:#fff}
 
+  /* Barra compacta do saldo: aparece logo abaixo da pílula do mês quando
+     o cartão grande sai da tela ao rolar. É só apresentação (sem toque),
+     para o saldo ficar sempre visível sem empurrar a página. */
+  .balance-sticky{
+    position:fixed; z-index:19; top:76px; left:50%;
+    transform:translate(-50%,-10px);
+    width:calc(100% - 24px); max-width:696px; min-height:52px;
+    display:grid; grid-template-columns:minmax(0,1fr) auto auto;
+    align-items:center; gap:8px;
+    padding:7px 12px; border-radius:999px; color:#fff;
+    background:linear-gradient(135deg,var(--green-dark),var(--green));
+    box-shadow:0 12px 28px rgba(22,33,26,.22);
+    opacity:0; visibility:hidden; pointer-events:none;
+    transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s;
+  }
+  .balance-sticky.negative{background:linear-gradient(135deg,#7c2d12,var(--orange))}
+  .balance-sticky.visible{
+    opacity:1; visibility:visible; transform:translate(-50%,0);
+    transition:opacity .18s ease,transform .18s ease;
+  }
+  .balance-sticky-label{
+    min-width:0; font-size:clamp(13px,4vw,15px); font-weight:700;
+    line-height:1.12; overflow-wrap:break-word; word-break:normal;
+  }
+  .balance-sticky .value{
+    min-width:0; max-width:44vw; text-align:right;
+    font-size:clamp(18px,5.6vw,22px); font-weight:800;
+    line-height:1.1; letter-spacing:-.01em;
+  }
+  .balance-sticky .balance-badge{padding:4px 8px; font-size:11.5px}
+  @media (prefers-reduced-motion:reduce){
+    .balance-sticky{transition:none}
+  }
+
   main{max-width:720px; margin:0 auto; padding:14px 12px calc(160px + env(safe-area-inset-bottom))}
   .notice{
     background:var(--amber-soft); color:#92400e; border:1px solid #fcd34d;
@@ -498,6 +532,12 @@
     <div class="month-name" id="month-name"></div>
     <button class="btn-today" id="btn-today">Hoje</button>
     <button id="btn-next-month" aria-label="Próximo mês">›</button>
+  </div>
+
+  <div class="balance-sticky" id="balance-sticky" aria-hidden="true">
+    <span class="balance-sticky-label" id="sticky-balance-label">Saldo do mês</span>
+    <span class="value" id="sticky-balance-value" data-fit-min="13">R$ 0,00</span>
+    <span class="balance-badge positive" id="sticky-balance-badge">▲ Positivo</span>
   </div>
 
   <main>
@@ -1359,7 +1399,7 @@ function fitMoneyValues(){
   if(subs) subs.classList.remove("balance-subs-stacked");
   if(payBlocks) payBlocks.classList.remove("pay-blocks-stacked");
   var els = Array.prototype.slice.call(document.querySelectorAll(
-    "#sum-balance,#sum-income,#sum-expense,#sum-pending-out,#sum-pending-in," +
+    "#sum-balance,#sticky-balance-value,#sum-income,#sum-expense,#sum-pending-out,#sum-pending-in," +
     ".goal-left,.goal-pct,.cat-value,.item-amount,.day-total"));
   refitMoneyValues(els);
   // Último recurso em telas muito estreitas/fontes muito grandes: se mesmo
@@ -1408,6 +1448,39 @@ function scheduleFitMoneyValues(){
   };
   if(window.requestAnimationFrame) window.requestAnimationFrame(run);
   else setTimeout(run, 0);
+}
+
+/* Barra fixa do saldo: visível só com o app aberto e depois que o cartão
+   grande passa para cima da pílula do mês (topo 10px + altura ~58px +
+   folga = 76px, onde a barra compacta encosta). */
+var STICKY_BALANCE_TOP = 76;
+function shouldShowStickyBalance(cardBottom, appVisible){
+  return !!appVisible && cardBottom <= STICKY_BALANCE_TOP;
+}
+function updateStickyBalance(){
+  var bar = $("#balance-sticky"), card = $("#balance-card");
+  if(!bar || !card) return;
+  var appVisible = !!state.session &&
+    !$("#app-screen").classList.contains("hidden");
+  var show = shouldShowStickyBalance(
+    card.getBoundingClientRect().bottom, appVisible);
+  bar.classList.toggle("visible", show);
+}
+function setupStickyBalance(){
+  var card = $("#balance-card");
+  if(!card) return;
+  if("IntersectionObserver" in window){
+    var observer = new IntersectionObserver(updateStickyBalance, {
+      root:null,
+      rootMargin:"-" + STICKY_BALANCE_TOP + "px 0px 0px 0px",
+      threshold:0
+    });
+    observer.observe(card);
+  }
+  // Reforço (e caminho sem IntersectionObserver): conferir na rolagem.
+  window.addEventListener("scroll", updateStickyBalance, {passive:true});
+  window.addEventListener("resize", updateStickyBalance);
+  updateStickyBalance();
 }
 
 /* ---------------- renderização ---------------- */
@@ -1486,6 +1559,16 @@ function render(){
   balanceBadge.textContent = balanceNegative ? "▼ Negativo" : "▲ Positivo";
   balanceBadge.classList.toggle("negative", balanceNegative);
   balanceBadge.classList.toggle("positive", !balanceNegative);
+  // Barra compacta fixa: mesmo saldo, sinal, selo e cor do cartão grande.
+  $("#sticky-balance-label").textContent =
+    "Saldo de " + ml.split(" de ")[0];
+  $("#sticky-balance-value").textContent = signedMoney(totals.balance);
+  $("#balance-sticky").classList.toggle("negative", balanceNegative);
+  var stickyBadge = $("#sticky-balance-badge");
+  stickyBadge.textContent = balanceNegative ? "▼ Negativo" : "▲ Positivo";
+  stickyBadge.classList.toggle("negative", balanceNegative);
+  stickyBadge.classList.toggle("positive", !balanceNegative);
+  updateStickyBalance();
   $("#sum-income").textContent = money(totals.income);
   $("#sum-expense").textContent = money(totals.expense);
   $("#sum-pending-out").textContent = money(totals.pendingOut);
@@ -2113,6 +2196,7 @@ function onItemAction(act, key){
 /* ---------------- telas / início ---------------- */
 function showLogin(successMessage){
   $("#app-screen").classList.add("hidden");
+  updateStickyBalance();
   $("#recovery-screen").classList.add("hidden");
   $("#login-screen").classList.remove("hidden");
   var successBox = $("#login-success");
@@ -2126,6 +2210,7 @@ function showLogin(successMessage){
 }
 function showRecovery(){
   $("#app-screen").classList.add("hidden");
+  updateStickyBalance();
   $("#login-screen").classList.add("hidden");
   $("#recovery-screen").classList.remove("hidden");
   setTimeout(function(){ $("#recovery-password").focus(); }, 50);
@@ -2146,6 +2231,7 @@ function init(){
     window.visualViewport.addEventListener("resize", scheduleFitMoneyValues);
   if(document.fonts && document.fonts.ready)
     document.fonts.ready.then(scheduleFitMoneyValues);
+  setupStickyBalance();
 
   $("#login-form").addEventListener("submit", function(e){
     e.preventDefault();
