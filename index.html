@@ -6,19 +6,6 @@
 <title>Oliveira — Controle de Gastos da Família</title>
 <meta name="theme-color" content="#f3f6f1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23e7f4e4' stroke='%23166534' stroke-width='4'/%3E%3Cpath d='M32 50C30 38 34 26 43 15' fill='none' stroke='%2314532d' stroke-width='4' stroke-linecap='round'/%3E%3Cellipse cx='25' cy='36' rx='9' ry='4.5' fill='%232f7d32' transform='rotate(-32 25 36)'/%3E%3Cellipse cx='40' cy='27' rx='9' ry='4.5' fill='%234c9a4c' transform='rotate(-38 40 27)'/%3E%3Ccircle cx='35' cy='43' r='5' fill='%23166534'/%3E%3C/svg%3E">
-<script>
-  /* Aplica o tema salvo antes da primeira pintura, para não piscar. */
-  (function(){
-    var themes = {verde:"#f3f6f1", azul:"#eef4fb", roxo:"#f5f1fc", escuro:"#101613",
-      "neon-verde":"#020d05", "neon-cyber":"#040713", "neon-roxo":"#0d0318"};
-    var theme = "verde";
-    try { theme = localStorage.getItem("cg-familia-tema") || theme; } catch(e) {}
-    if(!Object.prototype.hasOwnProperty.call(themes, theme)) theme = "verde";
-    document.documentElement.setAttribute("data-theme", theme);
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if(meta) meta.setAttribute("content", themes[theme]);
-  })();
-</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Semi+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
@@ -35,120 +22,10 @@
     --notice-ink:#92400e; --notice-line:#fcd34d;
     --toast-bg:#16211a; --toast-ink:#ffffff;
     --on-green:#ffffff; --on-orange:#ffffff; --on-blue:#ffffff; --on-primary:#ffffff;
-    --balance-ink:#ffffff; --glow:transparent; --glow-soft:transparent;
+    --balance-ink:#ffffff;
     --radius:16px;
     --font:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
     --font-values:"Barlow Semi Condensed","Barlow",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  }
-  html[data-theme="azul"]{
-    --primary:#2563eb; --primary-dark:#1e3a8a; --primary-ink:#1e40af; --primary-soft:#dbeafe;
-    --ink:#14213a; --muted:#5b6b82; --line:#d5e2f2; --bg:#eef4fb;
-  }
-  html[data-theme="roxo"]{
-    --primary:#7c3aed; --primary-dark:#4c1d95; --primary-ink:#5b21b6; --primary-soft:#ede9fe;
-    --ink:#241638; --muted:#6f6482; --line:#e2d9f5; --bg:#f5f1fc;
-  }
-  html[data-theme="escuro"]{
-    color-scheme:dark;
-    --primary:#15803d; --primary-dark:#14532d; --primary-ink:#86efac; --primary-soft:#173d28;
-    --green:#4ade80; --green-dark:#86efac; --green-soft:#173d28;
-    --orange:#fb923c; --orange-soft:#3f2415; --peach:#2b2118; --peach-line:#5b3a22;
-    --amber:#fbbf24; --amber-soft:#3a2b0d;
-    --blue:#60a5fa; --blue-soft:#172f4d;
-    --ink:#eef5f0; --muted:#a8bab0; --line:#33423a; --bg:#101613; --card:#1b2420;
-    --logo:#7bc47f; --logo-dark:#a7d7a9; --logo-soft:#1d3325;
-    --notice-ink:#fcd34d; --notice-line:#715b16;
-    --toast-bg:#eef5f0; --toast-ink:#16211a;
-    --on-green:#102016; --on-orange:#2b1503; --on-blue:#0b1e3a;
-  }
-  /* ---------- Temas neon ---------- */
-  html[data-theme="neon-verde"]{
-    color-scheme:dark;
-    --primary:#00e676; --primary-dark:#052e16; --primary-ink:#69f0ae; --primary-soft:#0b3520;
-    --green:#69f0ae; --green-dark:#7dff9a; --green-soft:#063d1e;
-    --orange:#ffab40; --orange-soft:#3a2205; --peach:#211505; --peach-line:#7a4a12;
-    --amber:#ffd740; --amber-soft:#332a05;
-    --blue:#40c4ff; --blue-soft:#062f42;
-    --ink:#ecfff1; --muted:#a9d6b5; --line:#1d5c33; --bg:#020d05; --card:#071a0d;
-    --logo:#69f0ae; --logo-dark:#b9fbc0; --logo-soft:#0b3520;
-    --notice-ink:#ffe082; --notice-line:#7a5c12;
-    --toast-bg:#ecfff1; --toast-ink:#052e16;
-    --on-green:#021207; --on-orange:#2b1503; --on-blue:#02131f; --on-primary:#021207;
-    --balance-ink:#eaffea; --glow:rgba(0,255,136,.34); --glow-soft:rgba(0,255,136,.13);
-  }
-  html[data-theme="neon-cyber"]{
-    color-scheme:dark;
-    --primary:#00e5ff; --primary-dark:#062a4d; --primary-ink:#7df3ff; --primary-soft:#073044;
-    --green:#00ff9d; --green-dark:#8affc1; --green-soft:#063d28;
-    --orange:#ff5d8f; --orange-soft:#3d0f24; --peach:#200a18; --peach-line:#6e2147;
-    --amber:#ffe14d; --amber-soft:#383005;
-    --blue:#00e5ff; --blue-soft:#073044;
-    --ink:#eef7ff; --muted:#a9bde0; --line:#24365e; --bg:#040713; --card:#0a1024;
-    --logo:#00e5ff; --logo-dark:#ff8fb8; --logo-soft:#102040;
-    --notice-ink:#ffe082; --notice-line:#7a5c12;
-    --toast-bg:#eef7ff; --toast-ink:#062a4d;
-    --on-green:#02140c; --on-orange:#2b0616; --on-blue:#00141c; --on-primary:#00141c;
-    --balance-ink:#ffffff; --glow:rgba(0,229,255,.34); --glow-soft:rgba(255,45,149,.14);
-  }
-  html[data-theme="neon-roxo"]{
-    color-scheme:dark;
-    --primary:#c86bff; --primary-dark:#2a0a4d; --primary-ink:#e0aaff; --primary-soft:#2e1452;
-    --green:#69f0ae; --green-dark:#7dff9a; --green-soft:#063d1e;
-    --orange:#ffab40; --orange-soft:#3a2205; --peach:#211505; --peach-line:#7a4a12;
-    --amber:#ffd740; --amber-soft:#332a05;
-    --blue:#7dd3fc; --blue-soft:#0b2f42;
-    --ink:#f7efff; --muted:#c4aee0; --line:#3d2166; --bg:#0d0318; --card:#180a2e;
-    --logo:#e0aaff; --logo-dark:#f3c4ff; --logo-soft:#2e1452;
-    --notice-ink:#ffe082; --notice-line:#7a5c12;
-    --toast-bg:#f7efff; --toast-ink:#2a0a4d;
-    --on-green:#021207; --on-orange:#2b1503; --on-blue:#02131f; --on-primary:#1d0533;
-    --balance-ink:#ffffff; --glow:rgba(200,107,255,.36); --glow-soft:rgba(200,107,255,.14);
-  }
-  /* Brilho neon com moderação: só nos cartões e botões principais. */
-  html[data-theme^="neon-"] .card,
-  html[data-theme^="neon-"] .item{
-    box-shadow:0 0 0 1px var(--glow-soft), 0 0 16px var(--glow-soft);
-  }
-  html[data-theme^="neon-"] .login-card,
-  html[data-theme^="neon-"] .top-menu,
-  html[data-theme^="neon-"] .month-nav,
-  html[data-theme^="neon-"] .bottom-bar{
-    box-shadow:0 12px 32px rgba(0,0,0,.45), 0 0 20px var(--glow-soft);
-  }
-  html[data-theme^="neon-"] .card.balance{
-    border:1px solid var(--primary);
-    box-shadow:0 12px 28px rgba(0,0,0,.45), 0 0 26px var(--glow);
-  }
-  html[data-theme="neon-verde"] .card.balance{
-    background:linear-gradient(135deg,#03170a,#075e2c 58%,#0a7a38);
-  }
-  html[data-theme="neon-cyber"] .card.balance{
-    background:linear-gradient(135deg,#040a24,#073763 56%,#5c1450);
-  }
-  html[data-theme="neon-roxo"] .card.balance{
-    background:linear-gradient(135deg,#16042e,#3b1163 58%,#6d28a8);
-  }
-  html[data-theme="neon-verde"] .card.balance.negative,
-  html[data-theme="neon-roxo"] .card.balance.negative{
-    background:linear-gradient(135deg,#3d1403,#9a3d07);
-  }
-  html[data-theme="neon-cyber"] .card.balance.negative{
-    background:linear-gradient(135deg,#2b0714,#8f1d4d);
-  }
-  html[data-theme^="neon-"] .card.balance .value{
-    text-shadow:0 0 14px var(--glow);
-  }
-  html[data-theme^="neon-"] .brand-name{
-    text-shadow:0 0 12px var(--glow-soft);
-  }
-  html[data-theme^="neon-"] .btn-primary,
-  html[data-theme^="neon-"] .btn-save,
-  html[data-theme^="neon-"] .bottom-bar .add-income,
-  html[data-theme^="neon-"] .month-nav .btn-today{
-    box-shadow:0 0 16px var(--glow-soft);
-  }
-  html[data-theme^="neon-"] .cat-bar-fill{
-    filter:brightness(1.4) saturate(1.25);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -297,44 +174,6 @@
   .menu-separator{height:1px; background:var(--line); margin:6px 4px}
   .menu-item.logout{color:var(--orange)}
   .menu-item.logout .menu-item-icon{background:var(--orange-soft); color:var(--orange)}
-  .theme-picker{padding:10px 10px 8px}
-  .theme-picker-label{
-    display:block; font-size:11.5px; font-weight:700; line-height:1.2;
-    letter-spacing:.04em; text-transform:uppercase; color:var(--muted); margin-bottom:8px;
-  }
-  .theme-options{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px}
-  .theme-option{
-    min-width:0; min-height:56px; padding:7px 2px 6px;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
-    background:var(--card); border:1.5px solid var(--line); border-radius:12px;
-    color:var(--ink); font-size:12px; font-weight:700; line-height:1.1;
-  }
-  .theme-option .theme-dot{
-    width:26px; height:26px; flex:none; border-radius:50%;
-    border:2px solid var(--card); box-shadow:0 0 0 1.5px var(--line);
-    display:flex; align-items:center; justify-content:center;
-    color:#fff; font-size:14px; font-weight:800; line-height:1;
-  }
-  .theme-option[data-theme-option="verde"] .theme-dot{background:linear-gradient(135deg,#14532d,#166534)}
-  .theme-option[data-theme-option="azul"] .theme-dot{background:linear-gradient(135deg,#1e3a8a,#2563eb)}
-  .theme-option[data-theme-option="roxo"] .theme-dot{background:linear-gradient(135deg,#4c1d95,#7c3aed)}
-  .theme-option[data-theme-option="escuro"] .theme-dot{background:linear-gradient(135deg,#101613 55%,#15803d)}
-  .theme-option[data-theme-option="neon-verde"] .theme-dot{
-    background:radial-gradient(circle at 35% 35%,#b9fbc0,#00e676 45%,#03170a);
-    box-shadow:0 0 10px rgba(0,255,136,.65);
-  }
-  .theme-option[data-theme-option="neon-cyber"] .theme-dot{
-    background:linear-gradient(135deg,#00e5ff 0 50%,#ff2d95 50% 100%);
-    box-shadow:0 0 10px rgba(0,229,255,.55);
-  }
-  .theme-option[data-theme-option="neon-roxo"] .theme-dot{
-    background:radial-gradient(circle at 35% 35%,#f3c4ff,#c86bff 45%,#16042e);
-    box-shadow:0 0 10px rgba(200,107,255,.65);
-  }
-  .theme-option>span:last-child{text-align:center; overflow-wrap:break-word}
-  .theme-option.active{border-color:var(--primary); background:var(--primary-soft); color:var(--primary-ink)}
-  .theme-option.active .theme-dot{box-shadow:0 0 0 2px var(--primary)}
-  .theme-option:focus-visible{outline:3px solid var(--primary-soft); outline-offset:2px}
   .month-nav{
     position:sticky; top:10px; z-index:20;
     display:flex; align-items:center; gap:6px;
@@ -734,32 +573,6 @@
               </span>
               <span>Trocar senha</span>
             </button>
-            <div class="theme-picker" role="group" aria-label="Tema de cores">
-              <span class="theme-picker-label">Tema</span>
-              <div class="theme-options">
-                <button class="theme-option" type="button" data-theme-option="verde" aria-pressed="false">
-                  <span class="theme-dot" aria-hidden="true"></span><span>Verde</span>
-                </button>
-                <button class="theme-option" type="button" data-theme-option="azul" aria-pressed="false">
-                  <span class="theme-dot" aria-hidden="true"></span><span>Azul</span>
-                </button>
-                <button class="theme-option" type="button" data-theme-option="roxo" aria-pressed="false">
-                  <span class="theme-dot" aria-hidden="true"></span><span>Roxo</span>
-                </button>
-                <button class="theme-option" type="button" data-theme-option="escuro" aria-pressed="false">
-                  <span class="theme-dot" aria-hidden="true"></span><span>Escuro</span>
-                </button>
-                <button class="theme-option" type="button" data-theme-option="neon-verde" aria-pressed="false">
-                  <span class="theme-dot" aria-hidden="true"></span><span>Neon verde</span>
-                </button>
-                <button class="theme-option" type="button" data-theme-option="neon-cyber" aria-pressed="false">
-                  <span class="theme-dot" aria-hidden="true"></span><span>Neon cyber</span>
-                </button>
-                <button class="theme-option" type="button" data-theme-option="neon-roxo" aria-pressed="false">
-                  <span class="theme-dot" aria-hidden="true"></span><span>Neon roxo</span>
-                </button>
-              </div>
-            </div>
             <div class="menu-separator" aria-hidden="true"></div>
             <button class="menu-item logout" id="btn-logout" type="button" role="menuitem">
               <span class="menu-item-icon" aria-hidden="true">
@@ -893,44 +706,6 @@ var SESSION_KEY = "cg-familia-session";
 var OVERLAY_KEY = "cg-familia-pagamento-local";
 var BUDGET_KEY = "cg-familia-meta-local";
 var BUDGET_SETTING = "monthly_budget_cents";
-var THEME_KEY = "cg-familia-tema";
-var THEME_META_COLORS = {
-  verde: "#f3f6f1", azul: "#eef4fb", roxo: "#f5f1fc", escuro: "#101613",
-  "neon-verde": "#020d05", "neon-cyber": "#040713", "neon-roxo": "#0d0318"
-};
-function normalizeTheme(theme){
-  return Object.prototype.hasOwnProperty.call(THEME_META_COLORS, theme)
-    ? theme : "verde";
-}
-function applyTheme(theme, save){
-  theme = normalizeTheme(theme);
-  document.documentElement.setAttribute("data-theme", theme);
-  var meta = document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute("content", THEME_META_COLORS[theme]);
-  document.querySelectorAll("[data-theme-option]").forEach(function(btn){
-    var active = btn.getAttribute("data-theme-option") === theme;
-    btn.classList.toggle("active", active);
-    btn.setAttribute("aria-pressed", active ? "true" : "false");
-    var dot = btn.querySelector(".theme-dot");
-    if(dot) dot.textContent = active ? "✓" : "";
-  });
-  if(save){
-    try { localStorage.setItem(THEME_KEY, theme); } catch(e) {}
-  }
-  return theme;
-}
-function initTheme(){
-  var saved = null;
-  try { saved = localStorage.getItem(THEME_KEY); } catch(e) {}
-  applyTheme(saved, false);
-  document.querySelectorAll("[data-theme-option]").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      applyTheme(btn.getAttribute("data-theme-option"), true);
-      scheduleFitMoneyValues();
-    });
-  });
-}
-
 var state = {
   session: null,          // {access_token, refresh_token, expires_at, user:{id,email}}
   transactions: [],
@@ -2720,7 +2495,6 @@ function showApp(){
   loadData();
 }
 function init(){
-  initTheme();
   state.month = currentMonth();
   loadSession();
   window.addEventListener("resize", scheduleFitMoneyValues);
