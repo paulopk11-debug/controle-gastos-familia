@@ -9,7 +9,8 @@
 <script>
   /* Aplica o tema salvo antes da primeira pintura, para não piscar. */
   (function(){
-    var themes = {verde:"#f3f6f1", azul:"#eef4fb", roxo:"#f5f1fc", escuro:"#101613"};
+    var themes = {verde:"#f3f6f1", azul:"#eef4fb", roxo:"#f5f1fc", escuro:"#101613",
+      "neon-verde":"#020d05", "neon-cyber":"#040713", "neon-roxo":"#0d0318"};
     var theme = "verde";
     try { theme = localStorage.getItem("cg-familia-tema") || theme; } catch(e) {}
     if(!Object.prototype.hasOwnProperty.call(themes, theme)) theme = "verde";
@@ -33,7 +34,8 @@
     --logo:#2f7d32; --logo-dark:#14532d; --logo-soft:#e7f4e4;
     --notice-ink:#92400e; --notice-line:#fcd34d;
     --toast-bg:#16211a; --toast-ink:#ffffff;
-    --on-green:#ffffff; --on-orange:#ffffff; --on-blue:#ffffff;
+    --on-green:#ffffff; --on-orange:#ffffff; --on-blue:#ffffff; --on-primary:#ffffff;
+    --balance-ink:#ffffff; --glow:transparent; --glow-soft:transparent;
     --radius:16px;
     --font:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
     --font-values:"Barlow Semi Condensed","Barlow",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
@@ -58,6 +60,95 @@
     --notice-ink:#fcd34d; --notice-line:#715b16;
     --toast-bg:#eef5f0; --toast-ink:#16211a;
     --on-green:#102016; --on-orange:#2b1503; --on-blue:#0b1e3a;
+  }
+  /* ---------- Temas neon ---------- */
+  html[data-theme="neon-verde"]{
+    color-scheme:dark;
+    --primary:#00e676; --primary-dark:#052e16; --primary-ink:#69f0ae; --primary-soft:#0b3520;
+    --green:#69f0ae; --green-dark:#7dff9a; --green-soft:#063d1e;
+    --orange:#ffab40; --orange-soft:#3a2205; --peach:#211505; --peach-line:#7a4a12;
+    --amber:#ffd740; --amber-soft:#332a05;
+    --blue:#40c4ff; --blue-soft:#062f42;
+    --ink:#ecfff1; --muted:#a9d6b5; --line:#1d5c33; --bg:#020d05; --card:#071a0d;
+    --logo:#69f0ae; --logo-dark:#b9fbc0; --logo-soft:#0b3520;
+    --notice-ink:#ffe082; --notice-line:#7a5c12;
+    --toast-bg:#ecfff1; --toast-ink:#052e16;
+    --on-green:#021207; --on-orange:#2b1503; --on-blue:#02131f; --on-primary:#021207;
+    --balance-ink:#eaffea; --glow:rgba(0,255,136,.34); --glow-soft:rgba(0,255,136,.13);
+  }
+  html[data-theme="neon-cyber"]{
+    color-scheme:dark;
+    --primary:#00e5ff; --primary-dark:#062a4d; --primary-ink:#7df3ff; --primary-soft:#073044;
+    --green:#00ff9d; --green-dark:#8affc1; --green-soft:#063d28;
+    --orange:#ff5d8f; --orange-soft:#3d0f24; --peach:#200a18; --peach-line:#6e2147;
+    --amber:#ffe14d; --amber-soft:#383005;
+    --blue:#00e5ff; --blue-soft:#073044;
+    --ink:#eef7ff; --muted:#a9bde0; --line:#24365e; --bg:#040713; --card:#0a1024;
+    --logo:#00e5ff; --logo-dark:#ff8fb8; --logo-soft:#102040;
+    --notice-ink:#ffe082; --notice-line:#7a5c12;
+    --toast-bg:#eef7ff; --toast-ink:#062a4d;
+    --on-green:#02140c; --on-orange:#2b0616; --on-blue:#00141c; --on-primary:#00141c;
+    --balance-ink:#ffffff; --glow:rgba(0,229,255,.34); --glow-soft:rgba(255,45,149,.14);
+  }
+  html[data-theme="neon-roxo"]{
+    color-scheme:dark;
+    --primary:#c86bff; --primary-dark:#2a0a4d; --primary-ink:#e0aaff; --primary-soft:#2e1452;
+    --green:#69f0ae; --green-dark:#7dff9a; --green-soft:#063d1e;
+    --orange:#ffab40; --orange-soft:#3a2205; --peach:#211505; --peach-line:#7a4a12;
+    --amber:#ffd740; --amber-soft:#332a05;
+    --blue:#7dd3fc; --blue-soft:#0b2f42;
+    --ink:#f7efff; --muted:#c4aee0; --line:#3d2166; --bg:#0d0318; --card:#180a2e;
+    --logo:#e0aaff; --logo-dark:#f3c4ff; --logo-soft:#2e1452;
+    --notice-ink:#ffe082; --notice-line:#7a5c12;
+    --toast-bg:#f7efff; --toast-ink:#2a0a4d;
+    --on-green:#021207; --on-orange:#2b1503; --on-blue:#02131f; --on-primary:#1d0533;
+    --balance-ink:#ffffff; --glow:rgba(200,107,255,.36); --glow-soft:rgba(200,107,255,.14);
+  }
+  /* Brilho neon com moderação: só nos cartões e botões principais. */
+  html[data-theme^="neon-"] .card,
+  html[data-theme^="neon-"] .item{
+    box-shadow:0 0 0 1px var(--glow-soft), 0 0 16px var(--glow-soft);
+  }
+  html[data-theme^="neon-"] .login-card,
+  html[data-theme^="neon-"] .top-menu,
+  html[data-theme^="neon-"] .month-nav,
+  html[data-theme^="neon-"] .bottom-bar{
+    box-shadow:0 12px 32px rgba(0,0,0,.45), 0 0 20px var(--glow-soft);
+  }
+  html[data-theme^="neon-"] .card.balance{
+    border:1px solid var(--primary);
+    box-shadow:0 12px 28px rgba(0,0,0,.45), 0 0 26px var(--glow);
+  }
+  html[data-theme="neon-verde"] .card.balance{
+    background:linear-gradient(135deg,#03170a,#075e2c 58%,#0a7a38);
+  }
+  html[data-theme="neon-cyber"] .card.balance{
+    background:linear-gradient(135deg,#040a24,#073763 56%,#5c1450);
+  }
+  html[data-theme="neon-roxo"] .card.balance{
+    background:linear-gradient(135deg,#16042e,#3b1163 58%,#6d28a8);
+  }
+  html[data-theme="neon-verde"] .card.balance.negative,
+  html[data-theme="neon-roxo"] .card.balance.negative{
+    background:linear-gradient(135deg,#3d1403,#9a3d07);
+  }
+  html[data-theme="neon-cyber"] .card.balance.negative{
+    background:linear-gradient(135deg,#2b0714,#8f1d4d);
+  }
+  html[data-theme^="neon-"] .card.balance .value{
+    text-shadow:0 0 14px var(--glow);
+  }
+  html[data-theme^="neon-"] .brand-name{
+    text-shadow:0 0 12px var(--glow-soft);
+  }
+  html[data-theme^="neon-"] .btn-primary,
+  html[data-theme^="neon-"] .btn-save,
+  html[data-theme^="neon-"] .bottom-bar .add-income,
+  html[data-theme^="neon-"] .month-nav .btn-today{
+    box-shadow:0 0 16px var(--glow-soft);
+  }
+  html[data-theme^="neon-"] .cat-bar-fill{
+    filter:brightness(1.4) saturate(1.25);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -124,7 +215,7 @@
   .money-field .amount-input{padding-left:52px !important}
   .btn-primary{
     width:100%; padding:15px; border:none; border-radius:12px; background:var(--primary);
-    color:#fff; font-size:17px; font-weight:700; min-height:54px;
+    color:var(--on-primary); font-size:17px; font-weight:700; min-height:54px;
   }
   .btn-primary:active{background:var(--primary-dark)}
   .btn-primary:disabled{opacity:.6}
@@ -228,6 +319,19 @@
   .theme-option[data-theme-option="azul"] .theme-dot{background:linear-gradient(135deg,#1e3a8a,#2563eb)}
   .theme-option[data-theme-option="roxo"] .theme-dot{background:linear-gradient(135deg,#4c1d95,#7c3aed)}
   .theme-option[data-theme-option="escuro"] .theme-dot{background:linear-gradient(135deg,#101613 55%,#15803d)}
+  .theme-option[data-theme-option="neon-verde"] .theme-dot{
+    background:radial-gradient(circle at 35% 35%,#b9fbc0,#00e676 45%,#03170a);
+    box-shadow:0 0 10px rgba(0,255,136,.65);
+  }
+  .theme-option[data-theme-option="neon-cyber"] .theme-dot{
+    background:linear-gradient(135deg,#00e5ff 0 50%,#ff2d95 50% 100%);
+    box-shadow:0 0 10px rgba(0,229,255,.55);
+  }
+  .theme-option[data-theme-option="neon-roxo"] .theme-dot{
+    background:radial-gradient(circle at 35% 35%,#f3c4ff,#c86bff 45%,#16042e);
+    box-shadow:0 0 10px rgba(200,107,255,.65);
+  }
+  .theme-option>span:last-child{text-align:center; overflow-wrap:break-word}
   .theme-option.active{border-color:var(--primary); background:var(--primary-soft); color:var(--primary-ink)}
   .theme-option.active .theme-dot{box-shadow:0 0 0 2px var(--primary)}
   .theme-option:focus-visible{outline:3px solid var(--primary-soft); outline-offset:2px}
@@ -247,7 +351,7 @@
     font-weight:700; line-height:1.2; color:var(--ink);
     overflow-wrap:break-word; word-break:normal;
   }
-  .month-nav .btn-today{font-size:13.5px; padding:0 12px; min-width:0; background:var(--primary); border-color:var(--primary); color:#fff}
+  .month-nav .btn-today{font-size:13.5px; padding:0 12px; min-width:0; background:var(--primary); border-color:var(--primary); color:var(--on-primary)}
 
 
   main{max-width:720px; margin:0 auto; padding:14px 12px calc(160px + env(safe-area-inset-bottom))}
@@ -266,7 +370,7 @@
   .card.balance{
     position:sticky; top:76px; z-index:19;
     background:linear-gradient(135deg,var(--primary-dark),var(--primary));
-    border:none; color:#fff; padding:14px 16px;
+    border:none; color:var(--balance-ink); padding:14px 16px;
     box-shadow:0 12px 28px rgba(22,33,26,.20);
   }
   .card.balance.negative{background:linear-gradient(135deg,#7c2d12,var(--orange))}
@@ -285,7 +389,7 @@
   .balance-sub{background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); border-radius:12px; padding:10px 9px; min-width:0; overflow:hidden}
   .balance-sub .value{font-size:clamp(15px,4.6vw,19px); font-weight:800; line-height:1.15; letter-spacing:-.02em; min-width:0; max-width:100%; white-space:nowrap}
   .value.income{color:var(--green)} .value.expense{color:var(--orange)}
-  .balance-sub .value.income,.balance-sub .value.expense{color:#fff}
+  .balance-sub .value.income,.balance-sub .value.expense{color:var(--balance-ink)}
 
   .payments h2{margin:0 0 2px; font-size:17px; color:var(--ink); overflow-wrap:break-word}
   .payments .pay-open{font-size:13.5px; color:var(--muted); margin-bottom:12px}
@@ -357,7 +461,7 @@
     border:1.5px solid var(--line); background:var(--card); border-radius:999px; color:var(--ink);
     padding:10px 14px; font-weight:600; font-size:14px; min-height:44px; white-space:nowrap; flex:none;
   }
-  .chip.active{background:var(--primary); border-color:var(--primary); color:#fff}
+  .chip.active{background:var(--primary); border-color:var(--primary); color:var(--on-primary)}
 
   .day-head{
     font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase;
@@ -416,7 +520,7 @@
   }
   .bottom-bar .add-expense{background:var(--orange); border:none; color:var(--on-orange)}
   .bottom-bar .add-photo{background:var(--blue); border:none; color:var(--on-blue)}
-  .bottom-bar .add-income{background:var(--primary); border:none; color:#fff}
+  .bottom-bar .add-income{background:var(--primary); border:none; color:var(--on-primary)}
   .bottom-bar .add-recurring{background:var(--card); border:2px solid var(--primary); color:var(--primary-ink)}
 
   /* ---------- Modal ---------- */
@@ -448,7 +552,7 @@
   .modal-actions{display:flex; gap:10px; margin-top:18px}
   .modal-actions button{flex:1 1 0; min-width:0; padding:15px 8px; border-radius:12px; font-size:16px; font-weight:800; min-height:54px; overflow-wrap:break-word; word-break:normal}
   .btn-cancel{background:var(--card); border:1.5px solid var(--line); color:var(--ink)}
-  .btn-save{background:var(--primary); border:none; color:#fff}
+  .btn-save{background:var(--primary); border:none; color:var(--on-primary)}
   .btn-save:disabled{opacity:.6}
   .btn-danger{background:var(--orange); border:none; color:var(--on-orange)}
   .form-error{
@@ -645,6 +749,15 @@
                 <button class="theme-option" type="button" data-theme-option="escuro" aria-pressed="false">
                   <span class="theme-dot" aria-hidden="true"></span><span>Escuro</span>
                 </button>
+                <button class="theme-option" type="button" data-theme-option="neon-verde" aria-pressed="false">
+                  <span class="theme-dot" aria-hidden="true"></span><span>Neon verde</span>
+                </button>
+                <button class="theme-option" type="button" data-theme-option="neon-cyber" aria-pressed="false">
+                  <span class="theme-dot" aria-hidden="true"></span><span>Neon cyber</span>
+                </button>
+                <button class="theme-option" type="button" data-theme-option="neon-roxo" aria-pressed="false">
+                  <span class="theme-dot" aria-hidden="true"></span><span>Neon roxo</span>
+                </button>
               </div>
             </div>
             <div class="menu-separator" aria-hidden="true"></div>
@@ -782,7 +895,8 @@ var BUDGET_KEY = "cg-familia-meta-local";
 var BUDGET_SETTING = "monthly_budget_cents";
 var THEME_KEY = "cg-familia-tema";
 var THEME_META_COLORS = {
-  verde: "#f3f6f1", azul: "#eef4fb", roxo: "#f5f1fc", escuro: "#101613"
+  verde: "#f3f6f1", azul: "#eef4fb", roxo: "#f5f1fc", escuro: "#101613",
+  "neon-verde": "#020d05", "neon-cyber": "#040713", "neon-roxo": "#0d0318"
 };
 function normalizeTheme(theme){
   return Object.prototype.hasOwnProperty.call(THEME_META_COLORS, theme)
