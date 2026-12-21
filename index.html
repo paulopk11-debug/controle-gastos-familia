@@ -53,6 +53,14 @@
   }
   .field select{min-height:52px; appearance:auto; -webkit-appearance:menulist}
   .field .cat-new{margin-top:8px}
+  /* Campo de valor em real: prefixo R$ fixo dentro do campo */
+  .money-field{position:relative; min-width:0}
+  .money-field .money-prefix{
+    position:absolute; left:14px; top:50%; transform:translateY(-50%);
+    font-weight:800; color:var(--muted); pointer-events:none; z-index:1;
+  }
+  .money-field input{padding-left:52px !important}
+  .money-field .amount-input{padding-left:52px !important}
   .btn-primary{
     width:100%; padding:15px; border:none; border-radius:12px; background:var(--green);
     color:#fff; font-size:17px; font-weight:700; min-height:54px;
@@ -1646,7 +1654,7 @@ function statusSegHtml(current, type){
     "</div></div>" +
     '<div class="field hidden" id="f-paid-wrap">' +
       '<label for="f-paid">Valor já ' + (type === "income" ? "recebido" : "pago") + ' (R$)</label>' +
-      '<input id="f-paid" inputmode="decimal" placeholder="0,00">' +
+      '<div class="money-field"><span class="money-prefix" aria-hidden="true">R$</span><input id="f-paid" inputmode="decimal" placeholder="0,00"></div>' +
       '<div class="hint" id="f-paid-hint"></div>' +
     "</div>";
 }
@@ -1737,9 +1745,9 @@ function openBudgetForm(){
       "Vale para todos os meses e para todo mundo que usa o site.</p>" +
     '<div class="form-error hidden" id="f-error"></div>' +
     '<div class="field"><label for="f-budget">Meta por mês (R$)</label>' +
-      '<input id="f-budget" class="amount-input" inputmode="decimal" ' +
+      '<div class="money-field"><span class="money-prefix" aria-hidden="true">R$</span><input id="f-budget" class="amount-input" inputmode="decimal" ' +
         'placeholder="0,00" value="' +
-        esc(has ? moneyInputValue(state.budgetCents) : "") + '"></div>' +
+        esc(has ? moneyInputValue(state.budgetCents) : "") + '"></div></div>' +
     '<div class="modal-actions">' +
       '<button class="btn-cancel" id="f-cancel">Cancelar</button>' +
       '<button class="btn-save" id="f-save">Salvar meta</button>' +
@@ -1792,8 +1800,8 @@ function openTransactionForm(type, item){
       '<input id="f-desc" placeholder="Ex.: Mercado, conta de luz…" value="' +
       esc(isEdit ? tx.description : "") + '"></div>' +
     '<div class="field"><label for="f-amount">Valor (R$)</label>' +
-      '<input id="f-amount" class="amount-input" inputmode="decimal" placeholder="0,00" value="' +
-      esc(isEdit ? moneyInputValue(tx.amount_cents) : "") + '"></div>' +
+      '<div class="money-field"><span class="money-prefix" aria-hidden="true">R$</span><input id="f-amount" class="amount-input" inputmode="decimal" placeholder="0,00" value="' +
+      esc(isEdit ? moneyInputValue(tx.amount_cents) : "") + '"></div></div>' +
     '<div class="row2">' +
       categoryFieldHtml(isEdit ? tx.category
         : (type === "income" ? "Outras receitas" : "Outros")) +
@@ -1871,8 +1879,8 @@ function openRecurringForm(item){
       esc(isEdit ? rec.description : "") + '"></div>' +
     '<div id="f-fixed-fields">' +
       '<div class="field"><label for="f-amount">Valor por mês (R$)</label>' +
-        '<input id="f-amount" class="amount-input" inputmode="decimal" placeholder="0,00" value="' +
-        esc(isEdit && rec.kind === "fixed" ? moneyInputValue(rec.amount_cents) : "") + '"></div>' +
+        '<div class="money-field"><span class="money-prefix" aria-hidden="true">R$</span><input id="f-amount" class="amount-input" inputmode="decimal" placeholder="0,00" value="' +
+        esc(isEdit && rec.kind === "fixed" ? moneyInputValue(rec.amount_cents) : "") + '"></div></div>' +
     "</div>" +
     '<div id="f-inst-fields" class="hidden">' +
       '<div class="seg" id="f-inst-mode">' +
@@ -1881,8 +1889,8 @@ function openRecurringForm(item){
       "</div>" +
       '<div class="row2">' +
         '<div class="field"><label for="f-inst-amount" id="f-inst-amount-label">Valor total (R$)</label>' +
-          '<input id="f-inst-amount" inputmode="decimal" placeholder="0,00" value="' +
-          esc(isEdit && rec.kind === "installment" ? moneyInputValue(rec.total_cents) : "") + '"></div>' +
+          '<div class="money-field"><span class="money-prefix" aria-hidden="true">R$</span><input id="f-inst-amount" inputmode="decimal" placeholder="0,00" value="' +
+          esc(isEdit && rec.kind === "installment" ? moneyInputValue(rec.total_cents) : "") + '"></div></div>' +
         '<div class="field"><label for="f-inst-count">Nº de parcelas</label>' +
           '<input id="f-inst-count" type="number" min="2" max="60" inputmode="numeric" value="' +
           esc(isEdit && rec.kind === "installment" ? rec.installment_total : 12) + '"></div>' +
@@ -2034,8 +2042,8 @@ function openPartialForm(item){
     '<div class="form-error hidden" id="f-error"></div>' +
     '<div class="field"><label for="f-paid">Valor já ' +
       (item.type === "income" ? "recebido" : "pago") + ' (R$)</label>' +
-      '<input id="f-paid" class="amount-input" inputmode="decimal" placeholder="0,00" value="' +
-      esc(item.status === "partial" ? moneyInputValue(item.paidCents) : "") + '">' +
+      '<div class="money-field"><span class="money-prefix" aria-hidden="true">R$</span><input id="f-paid" class="amount-input" inputmode="decimal" placeholder="0,00" value="' +
+      esc(item.status === "partial" ? moneyInputValue(item.paidCents) : "") + '"></div>' +
       '<div class="hint" id="f-hint"></div></div>' +
     '<div class="modal-actions">' +
       '<button class="btn-cancel" id="f-cancel">Cancelar</button>' +
