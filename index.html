@@ -381,6 +381,42 @@
   .value.income{color:var(--green)} .value.expense{color:var(--orange)}
   .balance-sub .value.income,.balance-sub .value.expense{color:var(--balance-ink)}
 
+  /* Despesas pendentes logo abaixo do saldo: vencimento mais antigo
+     primeiro. Tocar numa linha leva ao lançamento na lista única. */
+  .pending-top{border-color:var(--peach-line); box-shadow:var(--shadow),var(--glow)}
+  .pending-top-head{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; min-width:0}
+  .pending-top h2{margin:0; font-size:17px; color:var(--ink); overflow-wrap:break-word; min-width:0}
+  .pending-top-total{
+    font-family:var(--font-values); font-variant-numeric:tabular-nums; white-space:nowrap;
+    font-size:clamp(17px,5vw,21px); font-weight:800; line-height:1.15; letter-spacing:-.01em;
+    color:var(--amber); text-align:right; flex:0 1 auto; min-width:0; max-width:52%;
+  }
+  .pending-top-sub{font-size:13.5px; color:var(--muted); margin:2px 0 12px; overflow-wrap:break-word}
+  .pending-top-list{display:grid; gap:8px}
+  .pending-top-row{
+    width:100%; min-height:56px; display:grid; grid-template-columns:minmax(0,1fr) auto;
+    align-items:center; gap:12px; text-align:left; color:var(--ink);
+    background:var(--peach); border:1px solid var(--peach-line); border-radius:12px;
+    padding:10px 12px; min-width:0;
+  }
+  .pending-top-row:focus-visible{outline:3px solid var(--primary); outline-offset:2px}
+  .pending-top-info{display:block; min-width:0}
+  .pending-top-name{display:block; font-weight:700; font-size:16px; line-height:1.25; overflow-wrap:break-word; word-break:normal; hyphens:none}
+  .pending-top-meta{display:flex; align-items:center; flex-wrap:wrap; gap:5px 8px; margin-top:5px; color:var(--muted); font-size:13px}
+  .pending-top-meta>span:first-child{overflow-wrap:break-word}
+  .pending-top-amount-wrap{display:block; text-align:right; min-width:0; max-width:46vw}
+  .pending-top-amount-label{display:block; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); white-space:nowrap}
+  .pending-top-amount{
+    display:block;
+    font-family:var(--font-values); font-variant-numeric:tabular-nums; white-space:nowrap;
+    font-size:clamp(16px,4.8vw,19px); font-weight:800; line-height:1.15; letter-spacing:-.01em;
+    color:var(--amber); min-width:0; max-width:100%;
+  }
+  .pending-top-amount.partial{color:var(--blue)}
+  .pending-top-of{display:block; font-size:12.5px; color:var(--muted); white-space:nowrap}
+  .pending-top-stacked .pending-top-row{grid-template-columns:minmax(0,1fr)}
+  .pending-top-stacked .pending-top-amount-wrap{text-align:left; max-width:100%}
+
   .payments h2{margin:0 0 2px; font-size:17px; color:var(--ink); overflow-wrap:break-word}
   .payments .pay-open{font-size:13.5px; color:var(--muted); margin-bottom:12px}
   .pay-blocks{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px}
@@ -462,6 +498,13 @@
   .item{
     background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
     padding:14px; margin-bottom:10px; box-shadow:var(--shadow);
+    /* Ao vir do bloco de pendentes, para abaixo da pílula do mês e do
+       quadrado de saldo fixo, sem ficar escondido atrás deles. */
+    scroll-margin-top:252px;
+  }
+  .item.item-highlight{
+    border-color:var(--amber);
+    box-shadow:0 0 0 3px var(--amber-soft),var(--shadow-strong),var(--glow);
   }
   .item-main{display:flex; gap:12px; align-items:flex-start}
   .amounts-stacked .item-main{flex-direction:column}
@@ -818,6 +861,15 @@
           <div class="value expense" id="sum-expense" data-fit-min="13">R$ 0,00</div>
         </div>
       </div>
+    </section>
+
+    <section class="card pending-top hidden" id="pending-card" aria-label="Despesas pendentes do mês">
+      <div class="pending-top-head">
+        <h2>⏳ Despesas pendentes</h2>
+        <div class="pending-top-total" id="pending-top-total" data-fit-min="13">R$ 0,00</div>
+      </div>
+      <div class="pending-top-sub" id="pending-top-sub"></div>
+      <div class="pending-top-list" id="pending-top-list"></div>
     </section>
 
     <section class="card payments">
@@ -1651,10 +1703,13 @@ function refitMoneyValues(els){
 function fitMoneyValues(){
   var subs = document.querySelector(".balance-subs");
   var payBlocks = document.querySelector(".pay-blocks");
+  var pendingCard = $("#pending-card");
   if(subs) subs.classList.remove("balance-subs-stacked");
   if(payBlocks) payBlocks.classList.remove("pay-blocks-stacked");
+  if(pendingCard) pendingCard.classList.remove("pending-top-stacked");
   var els = Array.prototype.slice.call(document.querySelectorAll(
     "#sum-balance,#sum-income,#sum-expense,#sum-pending-out,#sum-pending-in," +
+    ".pending-top-total,.pending-top-amount," +
     ".goal-left,.goal-pct,.cat-value,.item-amount,.day-total"));
   refitMoneyValues(els);
   // Último recurso em telas muito estreitas/fontes muito grandes: se mesmo
@@ -1692,6 +1747,15 @@ function fitMoneyValues(){
     list.classList.add("amounts-stacked");
     refitMoneyValues(itemAmounts);
   }
+  var pendingAmounts = els.filter(function(el){
+    return el.classList && el.classList.contains("pending-top-amount");
+  });
+  if(pendingCard){
+    if(pendingAmounts.some(moneyStillCut)){
+      pendingCard.classList.add("pending-top-stacked");
+      refitMoneyValues(pendingAmounts);
+    }
+  }
 }
 var fitMoneyQueued = false;
 function scheduleFitMoneyValues(){
@@ -1713,6 +1777,103 @@ function statusBadge(item){
   if(item.status === "partial")
     return '<span class="badge partial">◐ Parcial</span>';
   return '<span class="badge pending">⏳ Pendente</span>';
+}
+function pendingExpenses(items){
+  return items.filter(function(it){
+    return it.type === "expense" &&
+      (it.status === "pending" || it.status === "partial") &&
+      it.remainingCents > 0;
+  }).sort(function(a,b){
+    if(a.date !== b.date) return a.date < b.date ? -1 : 1; // mais atrasada primeiro
+    if(a.remainingCents !== b.remainingCents)
+      return b.remainingCents - a.remainingCents;
+    return a.description.localeCompare(b.description, "pt-BR");
+  });
+}
+function dateBR(dateStr){
+  var p = String(dateStr).split("-");
+  return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(dateStr);
+}
+var pendingHighlightTimer = null;
+function goToPendingItem(key){
+  function findArticle(){
+    var found = null;
+    document.querySelectorAll("#list .item").forEach(function(el){
+      if(el.getAttribute("data-item-key") === key) found = el;
+    });
+    return found;
+  }
+  var article = findArticle();
+  if(!article){
+    // Busca/filtro pode estar escondendo o lançamento: limpa só para
+    // conseguir levar a pessoa até ele na lista única.
+    state.filter = "all";
+    state.search = "";
+    var search = $("#search");
+    if(search) search.value = "";
+    document.querySelectorAll(".chip").forEach(function(chip){
+      chip.classList.toggle("active",
+        chip.getAttribute("data-filter") === "all");
+    });
+    render();
+    article = findArticle();
+  }
+  if(!article) return;
+  document.querySelectorAll("#list .item.item-highlight").forEach(function(el){
+    el.classList.remove("item-highlight");
+  });
+  article.classList.add("item-highlight");
+  if(pendingHighlightTimer) clearTimeout(pendingHighlightTimer);
+  pendingHighlightTimer = setTimeout(function(){
+    article.classList.remove("item-highlight");
+  }, 2600);
+  var scroll = function(){
+    article.scrollIntoView({behavior:"smooth", block:"start"});
+  };
+  if(window.requestAnimationFrame) window.requestAnimationFrame(scroll);
+  else scroll();
+}
+function renderPendingTop(items){
+  var card = $("#pending-card");
+  if(!card) return;
+  var pending = pendingExpenses(items);
+  if(pending.length === 0){
+    card.classList.add("hidden");
+    $("#pending-top-list").innerHTML = "";
+    $("#pending-top-total").textContent = money(0);
+    $("#pending-top-sub").textContent = "";
+    return;
+  }
+  var total = pending.reduce(function(sum,it){ return sum + it.remainingCents; }, 0);
+  card.classList.remove("hidden");
+  $("#pending-top-total").textContent = money(total);
+  $("#pending-top-sub").textContent = pending.length +
+    (pending.length === 1 ? " despesa em aberto" : " despesas em aberto") +
+    " · toque numa para ir ao lançamento";
+  $("#pending-top-list").innerHTML = pending.map(function(it){
+    return '<button type="button" class="pending-top-row" data-pending-key="' +
+      esc(it.key) + '" aria-label="Ir para ' + esc(it.description) +
+      ', falta pagar ' + esc(money(it.remainingCents)) + '">' +
+      '<span class="pending-top-info">' +
+        '<span class="pending-top-name">' + esc(it.description) + "</span>" +
+        '<span class="pending-top-meta"><span>' + esc(dateBR(it.date)) +
+          " · " + esc(it.category) + "</span>" + statusBadge(it) + "</span>" +
+      "</span>" +
+      '<span class="pending-top-amount-wrap">' +
+        '<span class="pending-top-amount-label">Falta pagar</span>' +
+        '<span class="pending-top-amount ' + it.status + '" data-fit-min="13">' +
+          money(it.remainingCents) + "</span>" +
+        (it.status === "partial"
+          ? '<span class="pending-top-of">de ' + money(it.amountCents) + "</span>"
+          : "") +
+      "</span>" +
+    "</button>";
+  }).join("");
+  card.querySelectorAll("[data-pending-key]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      goToPendingItem(btn.getAttribute("data-pending-key"));
+    });
+  });
 }
 function itemHtml(item){
   var badges = "";
@@ -1747,7 +1908,7 @@ function itemHtml(item){
   actions += '<button class="act-delete" data-act="delete" data-key="' +
     esc(item.key) + '">Excluir</button>';
 
-  return '<article class="item">' +
+  return '<article class="item" data-item-key="' + esc(item.key) + '">' +
     '<div class="item-main">' +
       '<div class="item-info">' +
         '<div class="item-desc">' + esc(item.description) + "</div>" +
@@ -1785,6 +1946,7 @@ function render(){
   $("#sum-expense").textContent = money(totals.expense);
   $("#sum-pending-out").textContent = money(totals.pendingOut);
   $("#sum-pending-in").textContent = money(totals.pendingIn);
+  renderPendingTop(items);
 
   // Cartão Pagamentos: só apresentação, calculado dos itens já carregados.
   $("#pay-title").textContent = "Pagamentos de " + monthLabel(state.month);
