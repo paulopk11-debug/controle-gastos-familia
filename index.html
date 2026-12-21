@@ -9,11 +9,15 @@
 (function(){
   var colors={
     "verde-claro":"#f3f6f1", "azul-claro":"#eef5ff", "rosa-claro":"#fff5f7",
-    "preto-dourado":"#000000", "azul-preto":"#01040a", "roxo-neon":"#05010d"
+    "preto-dourado":"#000000", "preto-azul":"#000000", "preto-roxo":"#000000",
+    "preto-verde":"#000000", "preto-rosa":"#000000"
   };
   var theme="verde-claro";
   try{
     var saved=window.localStorage.getItem("cg-familia-tema-v2");
+    if(saved==="azul-preto" || saved==="neon-cyber") saved="preto-azul";
+    if(saved==="roxo-neon" || saved==="neon-roxo") saved="preto-roxo";
+    if(saved==="neon-verde") saved="preto-verde";
     if(saved && Object.prototype.hasOwnProperty.call(colors,saved)) theme=saved;
   }catch(e){}
   document.documentElement.setAttribute("data-theme",theme);
@@ -33,6 +37,7 @@
     --orange:#c2410c; --orange-soft:#ffedd5; --peach:#fff3e8; --peach-line:#fed7aa;
     --amber:#b45309; --amber-soft:#fef3c7;
     --blue:#1d4ed8; --blue-soft:#dbeafe;
+    --partial:#1d4ed8; --partial-soft:#dbeafe;
     --ink:#16211a; --muted:#5c6b60; --line:#dde5dc; --bg:#f3f6f1; --card:#ffffff;
     --logo:#2f7d32; --logo-dark:#14532d; --logo-soft:#e7f4e4;
     --notice-ink:#92400e; --notice-line:#fcd34d;
@@ -78,72 +83,86 @@
     --balance-glow:0 12px 28px rgba(131,24,67,.22);
   }
 
-  /* Temas escuros neon: fundo preto, texto quase branco e brilho discreto. */
-  :root[data-theme="preto-dourado"]{
+  /* Temas escuros neon: o resto é preto em todos; só os detalhes
+     (bordas, logo, botões principais, destaques e o contorno/brilho do
+     quadrado de saldo) mudam de cor. Os indicadores de significado —
+     receitas/pago em verde, despesas em laranja, pendente em âmbar,
+     parcial em azul e selo Positivo/Negativo — ficam iguais em todos. */
+  :root[data-theme="preto-dourado"],
+  :root[data-theme="preto-azul"],
+  :root[data-theme="preto-roxo"],
+  :root[data-theme="preto-verde"],
+  :root[data-theme="preto-rosa"]{
     color-scheme:dark;
-    --primary:#d4af37; --primary-dark:#171106; --primary-ink:#ffd95e; --primary-soft:#33270a;
     --green:#4ade80; --green-dark:#bbf7d0; --green-soft:#0d2b18;
-    --orange:#ff8a3d; --orange-soft:#381b08; --peach:#1d1408; --peach-line:#6b4b12;
-    --amber:#fbbf24; --amber-soft:#332407; --blue:#38bdf8; --blue-soft:#082f49;
-    --ink:#fffaf0; --muted:#d8c9a3; --line:#4a3a14; --bg:#000000; --card:#0d0b07;
-    --logo:#ffd95e; --logo-dark:#d4af37; --logo-soft:#241a05;
+    --orange:#ff8a3d; --orange-soft:#381b08; --peach:#171208; --peach-line:#6b4b12;
+    --amber:#fbbf24; --amber-soft:#2b1d05;
+    --partial:#60a5fa; --partial-soft:#172554;
+    --ink:#ffffff; --muted:#c9c9c9; --bg:#000000; --card:#070707;
     --notice-ink:#fde68a; --notice-line:#a16207;
-    --toast-bg:#171106; --toast-ink:#fff7d6;
-    --on-green:#04150a; --on-orange:#1c0d00; --on-blue:#00131f; --on-primary:#171106;
-    --balance-ink:#fff7d6; --balance-border:#d4af37;
-    --balance-start:#171106; --balance-end:#5c4305;
+    --toast-bg:#111111; --toast-ink:#ffffff;
+    --on-green:#04150a; --on-orange:#1c0d00;
+    --balance-ink:#ffffff;
+    --balance-start:#000000;
     --negative-start:#431407; --negative-end:#c2410c;
     --negative-badge-bg:#ffedd5; --negative-badge-ink:#7c2d12;
-    --pending-fill:#fbbf24; --field-bg:#111008; --backdrop:rgba(0,0,0,.78);
+    --pending-fill:#f59e0b; --field-bg:#0a0a0a; --backdrop:rgba(0,0,0,.78);
+    --cat-filter:grayscale(.9) brightness(1.35);
+  }
+  :root[data-theme="preto-dourado"]{
+    --primary:#d4af37; --primary-dark:#171106; --primary-ink:#ffd95e; --primary-soft:#33270a;
+    --blue:#e3b93c; --blue-soft:#2b2107; --line:#3d3013;
+    --logo:#ffd95e; --logo-dark:#d4af37; --logo-soft:#241a05;
+    --on-blue:#171106; --on-primary:#171106;
+    --balance-border:#d4af37; --balance-end:#241a04;
     --shadow:0 0 0 1px rgba(212,175,55,.08),0 0 18px rgba(212,175,55,.10);
     --shadow-strong:0 18px 42px rgba(0,0,0,.65),0 0 24px rgba(212,175,55,.20);
     --glow:0 0 18px rgba(212,175,55,.22);
     --balance-glow:0 12px 32px rgba(0,0,0,.55),0 0 26px rgba(212,175,55,.34);
-    --cat-filter:brightness(1.45) saturate(1.15);
   }
-  :root[data-theme="azul-preto"]{
-    color-scheme:dark;
-    --primary:#00b7ff; --primary-dark:#00182e; --primary-ink:#67e8f9; --primary-soft:#06304a;
-    --green:#4ade80; --green-dark:#bbf7d0; --green-soft:#0d2b18;
-    --orange:#ff8a3d; --orange-soft:#381b08; --peach:#160f08; --peach-line:#6b3a12;
-    --amber:#fbbf24; --amber-soft:#332407; --blue:#38bdf8; --blue-soft:#082f49;
-    --ink:#f2fbff; --muted:#b8d4e8; --line:#164e73; --bg:#01040a; --card:#06111f;
-    --logo:#22d3ee; --logo-dark:#0284c7; --logo-soft:#06283d;
-    --notice-ink:#fde68a; --notice-line:#a16207;
-    --toast-bg:#03182b; --toast-ink:#ecfeff;
-    --on-green:#04150a; --on-orange:#1c0d00; --on-blue:#00131f; --on-primary:#00131f;
-    --balance-ink:#ecfeff; --balance-border:#00b7ff;
-    --balance-start:#00182e; --balance-end:#005f86;
-    --negative-start:#431407; --negative-end:#c2410c;
-    --negative-badge-bg:#ffedd5; --negative-badge-ink:#7c2d12;
-    --pending-fill:#fbbf24; --field-bg:#081827; --backdrop:rgba(0,2,8,.80);
-    --shadow:0 0 0 1px rgba(0,183,255,.08),0 0 18px rgba(0,183,255,.12);
-    --shadow-strong:0 18px 42px rgba(0,0,0,.65),0 0 24px rgba(0,183,255,.24);
-    --glow:0 0 18px rgba(0,183,255,.26);
-    --balance-glow:0 12px 32px rgba(0,0,0,.55),0 0 28px rgba(0,183,255,.38);
-    --cat-filter:brightness(1.5) saturate(1.15);
+  :root[data-theme="preto-azul"]{
+    --primary:#38bdf8; --primary-dark:#04121f; --primary-ink:#7dd3fc; --primary-soft:#0a2438;
+    --blue:#38bdf8; --blue-soft:#0a2438; --line:#123a56;
+    --logo:#7dd3fc; --logo-dark:#0284c7; --logo-soft:#082f49;
+    --on-blue:#04121f; --on-primary:#04121f;
+    --balance-border:#38bdf8; --balance-end:#03182b;
+    --shadow:0 0 0 1px rgba(56,189,248,.08),0 0 18px rgba(56,189,248,.10);
+    --shadow-strong:0 18px 42px rgba(0,0,0,.65),0 0 24px rgba(56,189,248,.20);
+    --glow:0 0 18px rgba(56,189,248,.22);
+    --balance-glow:0 12px 32px rgba(0,0,0,.55),0 0 26px rgba(56,189,248,.34);
   }
-  :root[data-theme="roxo-neon"]{
-    color-scheme:dark;
-    --primary:#9333ea; --primary-dark:#21063f; --primary-ink:#e9d5ff; --primary-soft:#35115e;
-    --green:#4ade80; --green-dark:#bbf7d0; --green-soft:#0d2b18;
-    --orange:#ff8a3d; --orange-soft:#381b08; --peach:#1a0d08; --peach-line:#6b3a12;
-    --amber:#fbbf24; --amber-soft:#332407; --blue:#38bdf8; --blue-soft:#082f49;
-    --ink:#fbf7ff; --muted:#d8c7f2; --line:#4c2475; --bg:#05010d; --card:#10071d;
-    --logo:#c084fc; --logo-dark:#9333ea; --logo-soft:#2a0a4a;
-    --notice-ink:#fde68a; --notice-line:#a16207;
-    --toast-bg:#21063f; --toast-ink:#faf5ff;
-    --on-green:#04150a; --on-orange:#1c0d00; --on-blue:#00131f; --on-primary:#ffffff;
-    --balance-ink:#faf5ff; --balance-border:#c084fc;
-    --balance-start:#21063f; --balance-end:#6d28d9;
-    --negative-start:#431407; --negative-end:#c2410c;
-    --negative-badge-bg:#ffedd5; --negative-badge-ink:#7c2d12;
-    --pending-fill:#fbbf24; --field-bg:#170b2b; --backdrop:rgba(3,0,10,.80);
-    --shadow:0 0 0 1px rgba(168,85,247,.09),0 0 18px rgba(168,85,247,.13);
-    --shadow-strong:0 18px 42px rgba(0,0,0,.65),0 0 24px rgba(168,85,247,.26);
-    --glow:0 0 18px rgba(168,85,247,.28);
-    --balance-glow:0 12px 32px rgba(0,0,0,.55),0 0 28px rgba(168,85,247,.40);
-    --cat-filter:brightness(1.5) saturate(1.15);
+  :root[data-theme="preto-roxo"]{
+    --primary:#a855f7; --primary-dark:#170a2b; --primary-ink:#d8b4fe; --primary-soft:#2a0a45;
+    --blue:#c084fc; --blue-soft:#2a0a45; --line:#3b1470;
+    --logo:#d8b4fe; --logo-dark:#9333ea; --logo-soft:#2e1065;
+    --on-blue:#170a2b; --on-primary:#170a2b;
+    --balance-border:#a855f7; --balance-end:#1d0536;
+    --shadow:0 0 0 1px rgba(168,85,247,.08),0 0 18px rgba(168,85,247,.10);
+    --shadow-strong:0 18px 42px rgba(0,0,0,.65),0 0 24px rgba(168,85,247,.20);
+    --glow:0 0 18px rgba(168,85,247,.22);
+    --balance-glow:0 12px 32px rgba(0,0,0,.55),0 0 26px rgba(168,85,247,.34);
+  }
+  :root[data-theme="preto-verde"]{
+    --primary:#22c55e; --primary-dark:#04150a; --primary-ink:#86efac; --primary-soft:#052e16;
+    --blue:#4ade80; --blue-soft:#052e16; --line:#14532d;
+    --logo:#86efac; --logo-dark:#16a34a; --logo-soft:#052e16;
+    --on-blue:#04150a; --on-primary:#04150a;
+    --balance-border:#22c55e; --balance-end:#03170b;
+    --shadow:0 0 0 1px rgba(34,197,94,.08),0 0 18px rgba(34,197,94,.10);
+    --shadow-strong:0 18px 42px rgba(0,0,0,.65),0 0 24px rgba(34,197,94,.20);
+    --glow:0 0 18px rgba(34,197,94,.22);
+    --balance-glow:0 12px 32px rgba(0,0,0,.55),0 0 26px rgba(34,197,94,.34);
+  }
+  :root[data-theme="preto-rosa"]{
+    --primary:#ec4899; --primary-dark:#2b0a1a; --primary-ink:#f9a8d4; --primary-soft:#3b0a24;
+    --blue:#f472b6; --blue-soft:#3b0a24; --line:#701a45;
+    --logo:#f9a8d4; --logo-dark:#db2777; --logo-soft:#500f2e;
+    --on-blue:#2b0a1a; --on-primary:#2b0a1a;
+    --balance-border:#ec4899; --balance-end:#2b0518;
+    --shadow:0 0 0 1px rgba(236,72,153,.08),0 0 18px rgba(236,72,153,.10);
+    --shadow-strong:0 18px 42px rgba(0,0,0,.65),0 0 24px rgba(236,72,153,.20);
+    --glow:0 0 18px rgba(236,72,153,.22);
+    --balance-glow:0 12px 32px rgba(0,0,0,.55),0 0 26px rgba(236,72,153,.34);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -412,7 +431,7 @@
     font-size:clamp(16px,4.8vw,19px); font-weight:800; line-height:1.15; letter-spacing:-.01em;
     color:var(--amber); min-width:0; max-width:100%;
   }
-  .pending-top-amount.partial{color:var(--blue)}
+  .pending-top-amount.partial{color:var(--partial)}
   .pending-top-of{display:block; font-size:12.5px; color:var(--muted); white-space:nowrap}
   .pending-top-stacked .pending-top-row{grid-template-columns:minmax(0,1fr)}
   .pending-top-stacked .pending-top-amount-wrap{text-align:left; max-width:100%}
@@ -424,14 +443,14 @@
   .pay-block{background:var(--peach); border:1px solid var(--peach-line); border-radius:12px; padding:10px 9px; min-width:0; overflow:hidden}
   .pay-block .label{color:var(--muted)}
   .pay-value{font-size:clamp(15px,4.6vw,19px); font-weight:800; line-height:1.15; letter-spacing:-.02em; min-width:0; max-width:100%; white-space:nowrap}
-  .pay-value.pending-out{color:var(--amber)} .pay-value.pending-in{color:var(--blue)}
+  .pay-value.pending-out{color:var(--amber)} .pay-value.pending-in{color:var(--partial)}
   .pay-bar{display:flex; height:12px; border-radius:999px; overflow:hidden; background:var(--bg); border:1px solid var(--line); margin-top:14px}
-  .pay-bar .seg-paid{background:var(--green)} .pay-bar .seg-pending{background:var(--pending-fill)} .pay-bar .seg-partial{background:var(--blue)}
+  .pay-bar .seg-paid{background:var(--green)} .pay-bar .seg-pending{background:var(--pending-fill)} .pay-bar .seg-partial{background:var(--partial)}
   .pay-legend{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:10px; font-size:13px; color:var(--muted)}
   .pay-legend>span{white-space:nowrap}
   .pay-legend .pay-percent{flex:1 1 100%}
   .pay-legend .dot{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px}
-  .pay-legend .dot.paid{background:var(--green)} .pay-legend .dot.pending{background:var(--pending-fill)} .pay-legend .dot.partial{background:var(--blue)}
+  .pay-legend .dot.paid{background:var(--green)} .pay-legend .dot.pending{background:var(--pending-fill)} .pay-legend .dot.partial{background:var(--partial)}
   .pay-percent{font-weight:700; color:var(--ink)}
 
   .goal-head,.cat-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
@@ -523,7 +542,7 @@
   .badge.installment{background:var(--orange-soft); color:var(--orange)}
   .badge.paid{background:var(--green-soft); color:var(--green-dark)}
   .badge.pending{background:var(--amber-soft); color:var(--amber)}
-  .badge.partial{background:var(--blue-soft); color:var(--blue)}
+  .badge.partial{background:var(--partial-soft); color:var(--partial)}
   .item-remaining{font-size:13.5px; margin-top:6px; color:var(--muted); overflow-wrap:break-word}
   .item-remaining b{color:var(--ink)}
   .item-note{font-size:13px; color:var(--muted); margin-top:4px; overflow-wrap:break-word; word-break:normal}
@@ -534,7 +553,7 @@
     overflow-wrap:break-word; word-break:normal; hyphens:none;
   }
   .item-actions .act-pay{background:var(--green); border-color:var(--green); color:var(--on-green)}
-  .item-actions .act-partial{border-color:var(--blue); color:var(--blue)}
+  .item-actions .act-partial{border-color:var(--partial); color:var(--partial)}
   .item-actions .act-delete{border-color:var(--peach-line); color:var(--orange)}
   .empty{text-align:center; color:var(--muted); padding:44px 16px; font-size:15px}
   .empty .big{font-size:40px; display:block; margin-bottom:8px}
@@ -579,7 +598,7 @@
   }
   .seg button.active-paid{background:var(--green-soft); border-color:var(--green); color:var(--green-dark)}
   .seg button.active-pending{background:var(--amber-soft); border-color:var(--amber); color:var(--amber)}
-  .seg button.active-partial{background:var(--blue-soft); border-color:var(--blue); color:var(--blue)}
+  .seg button.active-partial{background:var(--partial-soft); border-color:var(--partial); color:var(--partial)}
   .seg button.active-kind{background:var(--primary-soft); border-color:var(--primary); color:var(--primary-ink)}
   .hint{font-size:13px; color:var(--muted); margin-top:-6px; margin-bottom:14px}
   .modal-actions{display:flex; gap:10px; margin-top:18px}
@@ -753,17 +772,29 @@
                   <span class="theme-swatch" aria-hidden="true"></span>
                   <span class="theme-option-name">Preto e dourado</span>
                 </button>
-                <button class="theme-option" type="button" data-theme-option="azul-preto"
-                        aria-pressed="false" aria-label="Tema azul e preto neon"
-                        style="--swatch:linear-gradient(135deg,#01040a 45%,#00b7ff);--swatch-glow:0 0 12px rgba(0,183,255,.60);--check:#ecfeff">
+                <button class="theme-option" type="button" data-theme-option="preto-azul"
+                        aria-pressed="false" aria-label="Tema preto e azul neon"
+                        style="--swatch:linear-gradient(135deg,#000 45%,#38bdf8);--swatch-glow:0 0 12px rgba(56,189,248,.55);--check:#e0f2fe">
                   <span class="theme-swatch" aria-hidden="true"></span>
-                  <span class="theme-option-name">Azul e preto</span>
+                  <span class="theme-option-name">Preto e azul</span>
                 </button>
-                <button class="theme-option" type="button" data-theme-option="roxo-neon"
-                        aria-pressed="false" aria-label="Tema roxo neon"
-                        style="--swatch:linear-gradient(135deg,#05010d 45%,#a855f7);--swatch-glow:0 0 12px rgba(168,85,247,.60);--check:#faf5ff">
+                <button class="theme-option" type="button" data-theme-option="preto-roxo"
+                        aria-pressed="false" aria-label="Tema preto e roxo neon"
+                        style="--swatch:linear-gradient(135deg,#000 45%,#a855f7);--swatch-glow:0 0 12px rgba(168,85,247,.55);--check:#f3e8ff">
                   <span class="theme-swatch" aria-hidden="true"></span>
-                  <span class="theme-option-name">Roxo neon</span>
+                  <span class="theme-option-name">Preto e roxo</span>
+                </button>
+                <button class="theme-option" type="button" data-theme-option="preto-verde"
+                        aria-pressed="false" aria-label="Tema preto e verde neon"
+                        style="--swatch:linear-gradient(135deg,#000 45%,#22c55e);--swatch-glow:0 0 12px rgba(34,197,94,.55);--check:#dcfce7">
+                  <span class="theme-swatch" aria-hidden="true"></span>
+                  <span class="theme-option-name">Preto e verde</span>
+                </button>
+                <button class="theme-option" type="button" data-theme-option="preto-rosa"
+                        aria-pressed="false" aria-label="Tema preto e rosa neon"
+                        style="--swatch:linear-gradient(135deg,#000 45%,#ec4899);--swatch-glow:0 0 12px rgba(236,72,153,.55);--check:#fce7f3">
+                  <span class="theme-swatch" aria-hidden="true"></span>
+                  <span class="theme-option-name">Preto e rosa</span>
                 </button>
               </div>
               <div class="theme-group-label">Claros</div>
@@ -2930,9 +2961,13 @@ function init(){
   var THEME_STORAGE_KEY = "cg-familia-tema-v2";
   var THEME_BROWSER_COLORS = {
     "verde-claro":"#f3f6f1", "azul-claro":"#eef5ff", "rosa-claro":"#fff5f7",
-    "preto-dourado":"#000000", "azul-preto":"#01040a", "roxo-neon":"#05010d"
+    "preto-dourado":"#000000", "preto-azul":"#000000", "preto-roxo":"#000000",
+    "preto-verde":"#000000", "preto-rosa":"#000000"
   };
   function validTheme(theme){
+    if(theme === "azul-preto" || theme === "neon-cyber") return "preto-azul";
+    if(theme === "roxo-neon" || theme === "neon-roxo") return "preto-roxo";
+    if(theme === "neon-verde") return "preto-verde";
     return Object.prototype.hasOwnProperty.call(THEME_BROWSER_COLORS, theme)
       ? theme : "verde-claro";
   }
@@ -2954,7 +2989,7 @@ function init(){
   function initTheme(){
     var saved = null;
     try{ saved = window.localStorage.getItem(THEME_STORAGE_KEY); }catch(e){}
-    applyTheme(saved || document.documentElement.getAttribute("data-theme"), false);
+    applyTheme(saved || document.documentElement.getAttribute("data-theme"), !!saved);
     document.querySelectorAll("[data-theme-option]").forEach(function(button){
       button.addEventListener("click", function(e){
         e.stopPropagation();
