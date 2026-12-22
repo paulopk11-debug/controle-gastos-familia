@@ -592,11 +592,77 @@
   }
   .photo-progress{height:10px; border-radius:999px; background:var(--line); overflow:hidden; margin:12px 0}
   .photo-progress > div{height:100%; width:0; background:var(--blue); border-radius:999px; transition:width .25s}
+  .field-uncertain input,.field-uncertain select{
+    border-color:var(--amber) !important; background:var(--amber-soft) !important;
+  }
+  .field-check{font-size:13px; font-weight:700; color:var(--amber); margin-top:5px}
   .toast{
     position:fixed; left:50%; transform:translateX(-50%); bottom:96px; z-index:60;
     background:var(--toast-bg); color:var(--toast-ink); border-radius:12px; padding:12px 18px;
     font-size:15px; font-weight:600; box-shadow:var(--shadow-strong);
     max-width:calc(100vw - 32px); text-align:center; overflow-wrap:break-word;
+  }
+
+  /* ---------- Visual moderno (2026) ---------- */
+  :root{ --radius:20px; }
+  body{
+    background:
+      radial-gradient(120% 340px at 50% -80px, var(--primary-soft) 0%, transparent 62%),
+      var(--bg);
+    background-attachment:fixed;
+    letter-spacing:-.005em;
+  }
+  button{transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .12s ease,box-shadow .18s ease}
+  button:active{transform:scale(.98)}
+  .card,.item{
+    background:linear-gradient(180deg,var(--card),var(--card));
+    border-radius:var(--radius);
+    padding:16px;
+  }
+  .item{margin-bottom:10px}
+  .item-desc{letter-spacing:-.01em}
+  .badge{padding:4px 11px; border:1px solid currentColor; font-size:12px}
+  .card.balance{
+    border-radius:24px;
+    background:
+      radial-gradient(130% 160% at 100% 0%, rgba(255,255,255,.20) 0%, transparent 46%),
+      linear-gradient(135deg,var(--balance-start),var(--balance-end));
+  }
+  .card.balance.negative{
+    background:
+      radial-gradient(130% 160% at 100% 0%, rgba(255,255,255,.16) 0%, transparent 46%),
+      linear-gradient(135deg,var(--negative-start),var(--negative-end));
+  }
+  .balance-sub{border-radius:16px; backdrop-filter:blur(4px)}
+  .pay-block{border-radius:16px}
+  .month-nav,.bottom-bar{
+    backdrop-filter:blur(14px) saturate(1.25);
+    -webkit-backdrop-filter:blur(14px) saturate(1.25);
+    background:var(--card);
+    background:color-mix(in srgb, var(--card) 88%, transparent);
+  }
+  .bottom-bar .add-expense{background:linear-gradient(135deg,var(--orange),var(--amber))}
+  .bottom-bar .add-income{background:linear-gradient(135deg,var(--primary-ink),var(--primary))}
+  .bottom-bar .add-photo{background:linear-gradient(135deg,var(--blue),var(--primary-ink))}
+  .chip{transition:background-color .18s ease,color .18s ease,border-color .18s ease,transform .12s ease}
+  .chip.active{background:linear-gradient(135deg,var(--primary-ink),var(--primary)); border-color:transparent}
+  .field input,.field select,.field textarea{border-radius:14px; transition:border-color .18s ease,box-shadow .18s ease}
+  .field label{letter-spacing:.02em; text-transform:uppercase; font-size:12px}
+  .btn-primary,.btn-save{background:linear-gradient(135deg,var(--primary-ink),var(--primary)); border-radius:14px}
+  .btn-cancel,.btn-danger{border-radius:14px}
+  .seg button{border-radius:14px}
+  .item-actions button{border-radius:12px}
+  .login-card{border-radius:26px; padding:30px 22px}
+  .modal{border-radius:26px 26px 0 0; animation:modal-in .22s ease-out}
+  @media (min-width:640px){ .modal{border-radius:26px} }
+  @keyframes modal-in{from{opacity:.4; transform:translateY(14px)} to{opacity:1; transform:translateY(0)}}
+  .toast{border-radius:999px; animation:modal-in .2s ease-out}
+  .theme-option{border-radius:16px}
+  .theme-swatch{width:38px; height:38px}
+  .cat-bar,.pay-bar{height:11px}
+  .list-head h2,.payments h2,.goal h2,.categories h2{letter-spacing:-.015em}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none !important; transition:none !important}
   }
 </style>
 </head>
@@ -2174,6 +2240,25 @@ function openTransactionForm(type, item, prefill){
     "</div>"
   );
   wireCategoryField(modal);
+  if(prefill && prefill.uncertain){
+    var uncertainFields = [
+      ["description", "#f-desc"], ["amount", "#f-amount"],
+      ["category", "#f-cat"], ["date", "#f-date"]
+    ];
+    uncertainFields.forEach(function(pair){
+      if(!prefill.uncertain[pair[0]]) return;
+      var input = modal.querySelector(pair[1]);
+      if(!input) return;
+      var field = input.closest ? input.closest(".field") : null;
+      if(field){
+        field.classList.add("field-uncertain");
+        var check = document.createElement("div");
+        check.className = "field-check";
+        check.textContent = "⚠ Confira: a foto não deixou este campo claro.";
+        field.appendChild(check);
+      }
+    });
+  }
   var amountInput = modal.querySelector("#f-amount");
   var statusCtl = wireStatusSeg(modal,
     isEdit ? item.status : (prefill ? prefill.status || "paid" : "paid"),
@@ -2229,7 +2314,11 @@ function cleanPhotoDescription(s){
     .replace(/\*{2,}[.\d*-]*/g, " ")
     .replace(/\b\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}\b/g, " ")
     .replace(/\b[A-Za-z0-9]{16,}\b/g, " ")
-    .replace(/\b\d{12,}\b/g, " ")
+    .replace(/\b\d{5,}[\d.\- ]*\d\b/g, " ")
+    .replace(/\b(cpf|cnpj|rg|cep)\b\s*:?/gi, " ")
+    .replace(/\b(comprovante|de pagamento|de transferencia|pix enviado|pix recebido)\b/gi, " ")
+    .replace(/^\s*(nome|razao social|estabelecimento|loja|recebedor|favorecido|beneficiario|para|de)\s*:\s*/i, "")
+    .replace(/[\s\-–—|]+(ltda|me|eireli|s\.?a\.?|epp)\.?$/i, "")
     .replace(/\s+/g, " ")
     .replace(/^[\s:;|•·-]+|[\s:;|•·-]+$/g, "")
     .trim();
@@ -2240,94 +2329,256 @@ function cleanPhotoDescription(s){
   }
   return s.slice(0, 60).trim();
 }
-function photoDateFrom(text){
-  var m = String(text || "").match(/\b(\d{2})[\/\-.](\d{2})[\/\-.](\d{4})\b/);
-  if(!m) return null;
-  var d = +m[1], mo = +m[2], y = +m[3];
+function photoIsoDate(d, mo, y){
+  if(y < 100) y += 2000;
   if(y < 2000 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
   var dt = new Date(y, mo - 1, d);
   if(dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d)
     return null;
   return y + "-" + (mo < 10 ? "0" : "") + mo + "-" + (d < 10 ? "0" : "") + d;
 }
-function extractReceipt(text){
+var PHOTO_MONTHS = {janeiro:1, fevereiro:2, marco:3, abril:4, maio:5, junho:6,
+  julho:7, agosto:8, setembro:9, outubro:10, novembro:11, dezembro:12,
+  jan:1, fev:2, mar:3, abr:4, mai:5, jun:6, jul:7, ago:8, set:9, out:10,
+  nov:11, dez:12};
+function photoDatesInLine(line){
+  var found = [], m;
+  var norm = normalizeText(line);
+  var re = /\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})\b/g;
+  while((m = re.exec(line)) !== null){
+    var iso = photoIsoDate(+m[1], +m[2], +m[3]);
+    if(iso) found.push(iso);
+  }
+  re = /\b(\d{4})-(\d{1,2})-(\d{1,2})\b/g;
+  while((m = re.exec(line)) !== null){
+    var iso2 = photoIsoDate(+m[3], +m[2], +m[1]);
+    if(iso2) found.push(iso2);
+  }
+  re = /\b(\d{1,2})\s*(?:de\s+)?(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\.?(?:\s+de)?\s+(\d{4})\b/g;
+  while((m = re.exec(norm)) !== null){
+    var iso3 = photoIsoDate(+m[1], PHOTO_MONTHS[m[2]], +m[3]);
+    if(iso3) found.push(iso3);
+  }
+  return found;
+}
+function photoDateFrom(text){
+  var lines = String(text || "").split(/\r?\n/);
+  for(var i = 0; i < lines.length; i++){
+    var found = photoDatesInLine(lines[i]);
+    if(found.length) return found[0];
+  }
+  return null;
+}
+function extractReceipt(text, todayIso){
   var raw = String(text || "");
   var norm = normalizeText(raw);
   var lines = raw.split(/\r?\n/).map(function(l){ return l.trim(); })
     .filter(function(l){ return !!l; });
+  var normLines = lines.map(normalizeText);
+  var i, m;
+  var uncertain = {};
 
-  // Valor: o maior valor em R$ do texto.
-  var amountCents = null, m;
-  var amountRe = /(?:R\$\s*)?(\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2})/g;
-  while((m = amountRe.exec(raw)) !== null){
-    var cents = Math.round(
-      parseFloat(m[1].replace(/\./g, "").replace(",", ".")) * 100);
-    if(cents > 0 && (amountCents == null || cents > amountCents))
-      amountCents = cents;
+  /* ---------- Valor: pontua cada candidato pelo contexto ---------- */
+  var candidates = [];
+  var amountRe = /(R\$\s*)?(\d{1,3}(?:[.\s]\d{3})+,\d{2}|\d+,\d{2}|\d{1,3}(?:\.\d{3})+\.\d{2}|\d+\.\d{2})(?!\d)/g;
+  lines.forEach(function(line, idx){
+    var nl = normLines[idx];
+    var prev = idx > 0 ? normLines[idx - 1] : "";
+    var next = idx + 1 < lines.length ? normLines[idx + 1] : "";
+    amountRe.lastIndex = 0;
+    while((m = amountRe.exec(line)) !== null){
+      var num = m[2].replace(/\s/g, "");
+      var cents;
+      if(/,\d{2}$/.test(num))
+        cents = Math.round(parseFloat(num.replace(/\./g, "").replace(",", ".")) * 100);
+      else
+        cents = Math.round(parseFloat(num.replace(/\.(?=\d{3}\.)/g, "")) * 100);
+      if(!cents || cents <= 0) continue;
+      // Não confundir com data, hora, CPF, telefone ou código.
+      var before = line.slice(Math.max(0, m.index - 2), m.index);
+      if(/[\/\-]$/.test(before)) continue;
+      var score = 0;
+      var ctx = nl + " " + (prev.length <= 40 && !/r\$|\d+,\d{2}/.test(prev) ? prev : "");
+      if(m[1]) score += 25;
+      if(/valor\s*(total|do pagamento|pago|da compra|da fatura|do boleto|a pagar)?\b/.test(ctx)) score += 45;
+      if(/\btotal\b/.test(ctx)) score += 45;
+      if(/valor pago|pago|pagamento|a pagar|valor cobrado|cobrado/.test(ctx)) score += 40;
+      if(/vencimento|beneficiario/.test(ctx)) score += 8;
+      if(/saldo|limite|disponivel|credito disponivel/.test(ctx)) score -= 90;
+      if(/tarifa|taxa|desconto|troco|juros|multa|acrescimo|imposto|iof\b/.test(ctx)) score -= 70;
+      if(/valor anterior|saldo anterior|fatura anterior|pagamento minimo|minimo/.test(ctx)) score -= 80;
+      if(/subtotal/.test(ctx)) score -= 60;
+      if(/parcela|prestacao/.test(ctx)) score -= 15;
+      if(/quantidade|qtd|unidades|litros|preco unit|valor unit/.test(ctx)) score -= 45;
+      if(next && /^(valor|total)\b/.test(next)) score += 5;
+      candidates.push({cents: cents, score: score, line: idx});
+    }
+  });
+  // Valor repetido em linhas diferentes é mais confiável.
+  var byCents = {};
+  candidates.forEach(function(c){
+    byCents[c.cents] = (byCents[c.cents] || 0) + 1;
+  });
+  candidates.forEach(function(c){
+    if(byCents[c.cents] > 1) c.score += 12 * (byCents[c.cents] - 1);
+    c.score += Math.min(10, Math.log10(c.cents));
+  });
+  candidates.sort(function(a, b){ return b.score - a.score; });
+  var amountCents = candidates.length ? candidates[0].cents : null;
+  if(amountCents != null){
+    var rival = null;
+    for(i = 1; i < candidates.length; i++){
+      if(candidates[i].cents !== amountCents){ rival = candidates[i]; break; }
+    }
+    if(candidates[0].score < 35 ||
+       (rival && candidates[0].score - rival.score < 12))
+      uncertain.amount = true;
   }
 
-  // Data: prefere a linha de vencimento/pagamento; senão a primeira válida.
-  var date = null, i;
-  for(i = 0; i < lines.length && !date; i++){
-    if(/vencimento|data do pagamento|data de pagamento|pagamento em|data:/.test(
-        normalizeText(lines[i])))
-      date = photoDateFrom(lines[i]);
+  /* ---------- Data: pontua pelo contexto da linha ---------- */
+  var today = todayIso || (function(){
+    var t = new Date();
+    return photoIsoDate(t.getDate(), t.getMonth() + 1, t.getFullYear());
+  })();
+  var dateCands = [];
+  lines.forEach(function(line, idx){
+    var nl = normLines[idx];
+    var prev = idx > 0 ? normLines[idx - 1] : "";
+    photoDatesInLine(line).forEach(function(iso){
+      var score = 10;
+      var ctx = nl + " " + (prev.length <= 40 && !/r\$|\d+,\d{2}/.test(prev) ? prev : "");
+      if(/vencimento|vence em|pagar ate/.test(ctx)) score += 55;
+      if(/data do pagamento|data de pagamento|pagamento em|pago em|realizado em|efetuado em/.test(ctx)) score += 55;
+      if(/data da compra|compra em|compra realizada em|realizad[oa] em|data\/hora|data e hora/.test(ctx)) score += 50;
+      if(/^\s*data\s*:/.test(ctx)) score += 35;
+      if(/emissao|emitido|data do documento|processamento/.test(ctx)) score -= 45;
+      if(/nascimento|validade|valido ate|expira/.test(ctx)) score -= 90;
+      var diffDays = Math.abs(
+        (new Date(iso + "T12:00:00") - new Date(today + "T12:00:00")) / 86400000);
+      if(diffDays > 730) score -= 40;
+      else if(diffDays > 370) score -= 18;
+      dateCands.push({iso: iso, score: score});
+    });
+  });
+  dateCands.sort(function(a, b){ return b.score - a.score; });
+  var date = dateCands.length ? dateCands[0].iso : null;
+  if(!date) uncertain.date = true;
+  else {
+    var dateRival = null;
+    for(i = 1; i < dateCands.length; i++){
+      if(dateCands[i].iso !== date){ dateRival = dateCands[i]; break; }
+    }
+    if(dateCands[0].score < 25 ||
+       (dateRival && dateCands[0].score - dateRival.score < 10))
+      uncertain.date = true;
   }
-  if(!date) date = photoDateFrom(raw);
 
-  var isBoleto = /boleto|linha digitavel|beneficiario|vencimento/.test(norm);
-  var paid = /pix enviado|pix recebido|pagamento realizado|pagamento efetuado|pago em|comprovante de pagamento|transacao realizada|compra aprovada/.test(norm);
-  var status = paid ? "paid" : (isBoleto ? "pending" : "paid");
-  var type = /pix recebido|transferencia recebida|deposito recebido|recebido de|salario/.test(norm)
+  /* ---------- Tipo e situação ---------- */
+  var isBoleto = /boleto|linha digitavel|beneficiario|pagador/.test(norm);
+  var isInvoice = /fatura|total da fatura|fechamento|limite do cartao/.test(norm);
+  var paid = /pix enviado|pix recebido|pagamento realizado|pagamento efetuado|pagamento aprovado|pago em|comprovante de pagamento|transacao realizada|transacao aprovada|compra aprovada|compra realizada|debito realizado|transferencia realizada|valor pago/.test(norm);
+  var status;
+  if(paid) status = "paid";
+  else if(isBoleto || isInvoice) status = "pending";
+  else if(/vencimento|vence em|a pagar/.test(norm) && date && date > today)
+    status = "pending";
+  else status = "paid";
+  var type = /pix recebido|transferencia recebida|deposito recebido|recebido de|quem pagou|salario|proventos|credito em conta/.test(norm) &&
+             !/pix enviado|quem recebeu/.test(norm)
     ? "income" : "expense";
 
-  var category = "Outros";
-  var rules = [
-    [/gasolina|combustivel|posto de|auto posto/, "Gasolina"],
-    [/supermercado|mercado|atacadao|mercearia/, "Mercado"],
-    [/farmacia|drogaria|remedio/, "Saúde"],
-    [/restaurante|lanchonete|pizzaria|lanche|padaria/, "Alimentação"],
-    [/energia eletrica|conta de luz|conta de agua|internet|telefone|fibra optica|energisa|concessionaria|saneamento/, "Contas"],
-    [/aluguel|condominio/, "Moradia"],
-    [/escola|faculdade|curso|mensalidade escolar/, "Educação"],
-    [/igreja|dizimo|oferta/, "Igreja"],
-    [/fatura|cartao de credito/, "Cartão de crédito"],
-    [/salario|proventos/, "Salário"],
-    [/pix|transferencia|ted|doc\b/, "Transferências"]
-  ];
-  for(i = 0; i < rules.length; i++){
-    if(rules[i][0].test(norm)){ category = rules[i][1]; break; }
-  }
-  if(type === "income" && category === "Outros") category = "Outras receitas";
-
-  // Descrição: recebedor/beneficiário, senão primeira linha útil.
+  /* ---------- Descrição: recebedor/estabelecimento ---------- */
   var description = "";
-  var labelRe = /quem recebeu|recebedor|favorecido|beneficiario|nome do recebedor/;
+  var labelRe = /quem recebeu|quem pagou|nome do recebedor|recebedor|favorecido|beneficiario|estabelecimento|razao social|nome fantasia|loja|cedente/;
+  var labelOnly = /^(nome|cpf|cnpj|instituicao|banco|agencia|conta|chave pix|tipo de conta)\b/;
   for(i = 0; i < lines.length && !description; i++){
-    if(!labelRe.test(normalizeText(lines[i]))) continue;
+    if(!labelRe.test(normLines[i])) continue;
     var after = lines[i].split(":").slice(1).join(":").trim();
-    if(after && !/^\d/.test(after)) description = cleanPhotoDescription(after);
-    else if(lines[i + 1]) description = cleanPhotoDescription(lines[i + 1]);
-    if(description && /^(nome|cpf|cnpj|instituicao)\b/.test(normalizeText(description)))
-      description = cleanPhotoDescription(lines[i + 2] || "");
-  }
-  if(description && /pix/.test(norm)){
-    description = (type === "income" ? "Pix de " : "Pix para ") + description;
-  }
-  if(!description){
-    var skip = /^(comprovante|pix enviado|pix recebido|boleto|valor|total|data|vencimento|quem pagou|quem recebeu|cpf|cnpj|instituicao|banco inter|inter|nubank|nu pagamentos|caixa|bradesco|itau|santander|banco do brasil|id da transacao|autenticacao|linha digitavel)/;
-    for(i = 0; i < lines.length && !description; i++){
-      var nl = normalizeText(lines[i]);
-      if(skip.test(nl) || nl.length < 3 || !/[a-z]/.test(nl)) continue;
-      if(/r\$|\d{2}\/\d{2}\/\d{4}/.test(nl)) continue;
-      description = cleanPhotoDescription(lines[i]);
+    var tries = [];
+    if(after) tries.push(after);
+    if(lines[i + 1]) tries.push(lines[i + 1]);
+    if(lines[i + 2]) tries.push(lines[i + 2]);
+    for(var t = 0; t < tries.length && !description; t++){
+      var nt = normalizeText(tries[t]);
+      if(labelOnly.test(nt) || labelRe.test(nt)) continue;
+      if(/r\$|\d{2}\/\d{2}\/\d{4}|^\d/.test(nt)) continue;
+      description = cleanPhotoDescription(tries[t]);
     }
   }
-  if(!description) description = isBoleto ? "Boleto" : "Lançamento por foto";
+  if(!description){
+    // "Para: Nome" / "De: Nome" em comprovantes de Pix.
+    var paraRe = type === "income" ? /^\s*de\s*:\s*(.+)$/i : /^\s*para\s*:\s*(.+)$/i;
+    for(i = 0; i < lines.length && !description; i++){
+      var pm = lines[i].match(paraRe);
+      if(pm && !/^\d/.test(pm[1].trim()))
+        description = cleanPhotoDescription(pm[1]);
+    }
+  }
+  if(description && /pix/.test(norm) && !/^pix\b/i.test(description)){
+    description = (type === "income" ? "Pix de " : "Pix para ") + description;
+  }
+  if(!description && isInvoice) description = "Fatura do cartão";
+  if(!description){
+    var skip = /^(comprovante|pix enviado|pix recebido|boleto|fatura|valor|total|subtotal|data|vencimento|quem pagou|quem recebeu|cpf|cnpj|instituicao|banco|inter|nubank|nu pagamentos|caixa|bradesco|itau|santander|banco do brasil|id da transacao|autenticacao|linha digitavel|pagamento|transferencia|recibo|nota fiscal|documento auxiliar|danfe|nfce|cupom|extrato|saldo|limite)/;
+    var bestDesc = "", bestScore = -1, bestIdx = -1;
+    for(i = 0; i < Math.min(lines.length, 10); i++){
+      var nl2 = normLines[i];
+      if(skip.test(nl2) || nl2.length < 3 || !/[a-z]/.test(nl2)) continue;
+      if(/r\$|\d{2}\/\d{2}\/\d{4}/.test(nl2)) continue;
+      if(/compra realizada|pagamento|transferencia|de \d{4}|vencimento/.test(nl2)) continue;
+      if(/^(rua|avenida|av\.|rodovia|cep|telefone|tel\.|fone|cnpj|cpf|ie\b|inscricao)/.test(nl2)) continue;
+      if(/\b(rua|avenida|bairro|cep)\b/.test(nl2) && /\d/.test(nl2)) continue;
+      var letters = (nl2.match(/[a-z]/g) || []).length;
+      var digits = (nl2.match(/\d/g) || []).length;
+      if(digits > letters) continue;
+      var dScore = letters - digits * 2 - i * 8;
+      if(dScore > bestScore){
+        bestScore = dScore;
+        bestIdx = i;
+        bestDesc = cleanPhotoDescription(lines[i]);
+      }
+    }
+    description = bestDesc;
+    if(description && bestIdx > 2) uncertain.description = true;
+  }
+  if(!description){
+    description = isBoleto ? "Boleto" : "Lançamento por foto";
+    uncertain.description = true;
+  }
+
+  /* ---------- Categoria: palavras-chave amplas ---------- */
+  var category = "Outros";
+  var hay = normalizeText(description) + " " + norm;
+  var rules = [
+    [/posto de combustivel|auto posto|gasolina|etanol|diesel|combustivel|shell|ipiranga|petrobras distribuidora/, "Gasolina"],
+    [/supermercado|hipermercado|atacadao|atacarejo|mercearia|mercado|hortifruti|acougue|quitanda/, "Mercado"],
+    [/farmacia|drogaria|remedio|hospital|clinica|laboratorio|dentista|odonto|plano de saude|unimed/, "Saúde"],
+    [/restaurante|lanchonete|pizzaria|hamburguer|lanche|padaria|confeitaria|ifood|delivery|espetinho|churrascaria|sorveteria|acai|cafeteria/, "Alimentação"],
+    [/energia eletrica|conta de luz|energisa|equatorial|celesc|cemig|enel|light servicos|companhia de energia/, "Contas"],
+    [/conta de agua|saneamento|companhia de aguas|aguas de|caesb|sabesp|copasa/, "Contas"],
+    [/internet|fibra optica|banda larga|provedor|telefone|celular|claro|vivo|tim\b|oi\b|net servicos/, "Contas"],
+    [/aluguel|condominio|imobiliaria|locacao/, "Moradia"],
+    [/oficina|mecanica|motopecas|autopecas|borracharia|conserto.*(moto|carro)|revisao do (carro|veiculo)|estacionamento|pedagio|uber|99 ?app|transporte/, "Transporte"],
+    [/escola|faculdade|universidade|curso|mensalidade escolar|colegio|livraria escolar/, "Educação"],
+    [/igreja|dizimo|oferta|ministerio|paroquia/, "Igreja"],
+    [/fatura.*cartao|cartao de credito|total da fatura|anuidade/, "Cartão de crédito"],
+    [/assinatura|netflix|spotify|amazon prime|disney|hbo|globoplay|youtube premium|mensalidade.*(app|servico)/, "Assinaturas"],
+    [/cinema|show|concerto|ingresso|teatro|parque|clube|lazer/, "Lazer"],
+    [/shopee|amazon|mercado livre|magalu|magazine luiza|loja|shopping|vestuario|calcados|eletrodomestico|moveis/, "Compras"],
+    [/salario|proventos|folha de pagamento/, "Salário"],
+    [/pix|transferencia|ted\b|doc\b/, "Transferências"]
+  ];
+  for(i = 0; i < rules.length; i++){
+    if(rules[i][0].test(hay)){ category = rules[i][1]; break; }
+  }
+  if(type === "income" && category === "Outros") category = "Outras receitas";
+  if(category === "Outros" || category === "Outras receitas")
+    uncertain.category = true;
 
   return {
     type: type, amountCents: amountCents, date: date,
-    description: description, category: category, status: status
+    description: description, category: category, status: status,
+    uncertain: uncertain
   };
 }
 /* foto-extracao-fim */
@@ -2383,6 +2634,75 @@ function openPhotoForm(){
   });
 }
 
+/* Pré-processa a foto no próprio aparelho: amplia, cinza e contraste.
+   mode: "contrast" (cinza+contraste) ou "binary" (preto e branco). */
+function preprocessPhoto(file, mode){
+  return new Promise(function(resolve){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var w = img.naturalWidth || img.width;
+        var h = img.naturalHeight || img.height;
+        if(!w || !h) throw new Error("sem tamanho");
+        var scale = Math.min(2400 / Math.max(w, h),
+          Math.max(1, 1800 / Math.max(w, h)));
+        if(scale < 0.35) scale = 0.35;
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        var data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        var px = data.data;
+        var i, gray, sum = 0, count = px.length / 4;
+        var grays = new Uint8ClampedArray(count);
+        for(i = 0; i < count; i++){
+          gray = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
+          grays[i] = gray;
+          sum += gray;
+        }
+        var mean = sum / count;
+        for(i = 0; i < count; i++){
+          var v;
+          if(mode === "binary"){
+            v = grays[i] < mean * 0.92 ? 0 : 255;
+          } else {
+            v = (grays[i] - 128) * 1.45 + 128;
+            if(v < 0) v = 0;
+            if(v > 255) v = 255;
+          }
+          px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = v;
+          px[i * 4 + 3] = 255;
+        }
+        ctx.putImageData(data, 0, 0);
+        URL.revokeObjectURL(url);
+        if(canvas.toBlob){
+          canvas.toBlob(function(blob){ resolve(blob || file); }, "image/png");
+        } else resolve(file);
+      } catch(e){
+        URL.revokeObjectURL(url);
+        resolve(file);
+      }
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+function photoReadScore(found, confidence){
+  var score = 0;
+  if(found.amountCents) score += 50;
+  if(found.date) score += 25;
+  if(found.description && !found.uncertain.description) score += 15;
+  if(!found.uncertain.amount) score += 15;
+  if(!found.uncertain.date) score += 10;
+  if(!found.uncertain.category) score += 8;
+  if(confidence != null) score += confidence / 10;
+  return score;
+}
+
 function readPhotoFile(file){
   var photoUrl = URL.createObjectURL(file);
   var cancelled = false;
@@ -2415,34 +2735,80 @@ function readPhotoFile(file){
     });
   }
   loadTesseract().then(function(Tesseract){
-    setProgress(5, "Lendo a foto…");
-    return Tesseract.recognize(file, "por", {
-      logger: function(m){
-        if(m && m.status === "recognizing text" && m.progress != null)
-          setProgress(5 + m.progress * 95, "Lendo a foto…");
-      }
-    });
-  }).then(function(result){
+    // Até 3 passadas no aparelho: contraste, original e preto-e-branco.
+    // Para na primeira leitura boa; fica com a melhor.
+    var passes = ["contrast", "original", "binary"];
+    var best = null;
+    function runPass(idx){
+      if(cancelled || idx >= passes.length)
+        return Promise.resolve(best);
+      var base = 5 + idx * 30;
+      setProgress(base, idx === 0 ? "Lendo a foto…"
+        : "Tentando ler melhor a foto…");
+      var prepare = passes[idx] === "original"
+        ? Promise.resolve(file)
+        : preprocessPhoto(file, passes[idx]);
+      return prepare.then(function(image){
+        return Tesseract.recognize(image, "por", {
+          logger: function(m){
+            if(m && m.status === "recognizing text" && m.progress != null)
+              setProgress(base + m.progress * 28,
+                idx === 0 ? "Lendo a foto…" : "Tentando ler melhor a foto…");
+          }
+        });
+      }).then(function(result){
+        var text = result && result.data ? result.data.text : "";
+        var confidence = result && result.data ? result.data.confidence : null;
+        var found = extractReceipt(text);
+        var score = photoReadScore(found, confidence);
+        if(!best || score > best.score) best = {found: found, score: score};
+        var good = found.amountCents && !found.uncertain.amount &&
+          found.date && !found.uncertain.date;
+        if(good || cancelled) return best;
+        return runPass(idx + 1);
+      }).catch(function(){
+        return runPass(idx + 1);
+      });
+    }
+    return runPass(0);
+  }).then(function(best){
     if(cancelled) return;
-    var text = result && result.data ? result.data.text : "";
-    var found = extractReceipt(text);
-    if(!found.amountCents){
-      manualFallback("Não consegui ler o valor nesta foto. " +
-        "Preencha o lançamento na mão, conferindo pela foto acima.");
+    var found = best ? best.found : null;
+    if(!found || (!found.amountCents && !found.date &&
+        found.uncertain.description)){
+      manualFallback("Não consegui ler os dados desta foto. " +
+        "Preencha o lançamento na mão, conferindo pela foto acima. " +
+        "Foto reta, com boa luz e sem reflexo lê melhor.");
       return;
     }
     var date = found.date || todayStr();
-    var duplicate = (state.transactions || []).filter(function(tx){
-      return !tx.deleted && tx.amount_cents === found.amountCents &&
-        tx.date === date;
-    })[0];
+    var duplicate = found.amountCents
+      ? (state.transactions || []).filter(function(tx){
+          return !tx.deleted && tx.amount_cents === found.amountCents &&
+            tx.date === date;
+        })[0]
+      : null;
+    var notes = [];
+    if(!found.amountCents)
+      notes.push("Não consegui ler o valor — digite conferindo na foto.");
+    else if(found.uncertain.amount)
+      notes.push("O valor ficou incerto — confira o campo destacado.");
+    if(!found.date)
+      notes.push("Não consegui ler a data — deixei a de hoje, confira.");
+    else if(found.uncertain.date)
+      notes.push("A data ficou incerta — confira o campo destacado.");
+    if(found.uncertain.description)
+      notes.push("A descrição foi um chute — ajuste se precisar.");
+    if(found.uncertain.category)
+      notes.push("Não reconheci a categoria — escolha a certa.");
+    if(duplicate)
+      notes.push("Atenção: já existe um lançamento de " +
+        money(found.amountCents) + " nesta data (" +
+        duplicate.description + "). Confira se não é o mesmo.");
     openTransactionForm(found.type, null, {
       photoUrl: photoUrl,
-      warning: duplicate
-        ? "Atenção: já existe um lançamento de " + money(found.amountCents) +
-          " nesta data (" + duplicate.description + "). " +
-          "Confira se não é o mesmo antes de salvar."
-        : "",
+      warning: notes.join(" "),
+      uncertain: found.uncertain,
       description: found.description,
       amountCents: found.amountCents,
       date: date,
